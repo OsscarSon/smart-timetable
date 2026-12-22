@@ -172,7 +172,7 @@ if(_vmm)_vmm.onclick=function(){setVM('month')};
 var _wn0=document.getElementById('wn0');
 if(_wn0)_wn0.addEventListener('click',function(){selWd=defSel();drawDay()});
 
-// ＋ 菜单：手动添加 / 添加固定课程 / 一句话 AI / 拍照导入
+// ＋ 菜单：手动添加 / 添加固定课程 / 拍照导入课表
 (function(){
   var fab=document.getElementById('fab'),m=document.getElementById('fabm');
   if(!fab||!m)return;
@@ -180,10 +180,9 @@ if(_wn0)_wn0.addEventListener('click',function(){selWd=defSel();drawDay()});
   fab.onclick=function(ev){ev.stopPropagation();show(m.hidden)};
   document.addEventListener('click',function(ev){if(!m.hidden&&!m.contains(ev.target))show(false)});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')show(false)});
-  var fm0=document.getElementById('fm0'),fm1=document.getElementById('fm1'),fm2=document.getElementById('fm2'),fm3=document.getElementById('fm3');
+  var fm0=document.getElementById('fm0'),fm2=document.getElementById('fm2'),fm3=document.getElementById('fm3');
   if(fm0)fm0.onclick=function(){show(false);addOnDay()};
   if(fm3)fm3.onclick=function(){show(false);if(typeof openLesson==='function')openLesson(null)};
-  if(fm1)fm1.onclick=function(){show(false);if(typeof openAI==='function')openAI('quick')};
   if(fm2)fm2.onclick=function(){show(false);if(typeof openAI==='function')openAI('photo')};
   window.fabClose=function(){show(false)};
 })();

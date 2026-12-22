@@ -26,14 +26,12 @@ export const BOOT_JS = [
 
 export const APP_JS = [
   'js/sync.js',
-  'js/api.js',
   'js/core.js',
   'js/dates.js',
   'js/theme.js',
   'js/recur.js',
   'js/timetable.js',
   'js/dayview.js',
-  'js/log.js',
   'js/remind.js',
   'js/store.js',
   'js/hw.js',

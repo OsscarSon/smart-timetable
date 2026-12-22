@@ -118,7 +118,7 @@
     dw.appendChild(top);
 
     addGroup(dw, loc('快捷工具', 'Quick tools', 'Alat pantas'), [
-      ['✨', loc('AI 助手', 'AI assistant', 'Pembantu AI'), loc('一句话添加 · 拍照导入 · 整周重排', 'Quick add · Photo import · Weekly plan', 'Tambah pantas · Import foto · Susun minggu'), function () { closeMenu(); if (window.openAI) openAI('quick'); }],
+      ['📷', loc('拍照导入课表', 'Import from photo', 'Import dari foto'), loc('本机免费识别，图片不上传', 'Free offline OCR, stays on device', 'OCR percuma luar talian'), function () { closeMenu(); if (window.openAI) openAI('photo'); }],
       ['🔍', loc('搜索', 'Search', 'Carian'), loc('课程、活动、任务、提醒', 'Classes, events, tasks, reminders', 'Kelas, acara, tugasan, peringatan'), function () { closeMenu(); if (typeof openSearch === 'function') openSearch(); }],
       ['🏫', loc('管理固定课表', 'Manage fixed timetable', 'Urus jadual tetap'), loc('节次、课程、多个课表', 'Periods, courses, timetables', 'Waktu, kelas, jadual'), function () { openSet('tt'); }],
       ['🖼️', loc('导出本周课表图片', 'Export week as image', 'Eksport imej minggu'), loc('生成 PNG 图片保存或分享', 'Save or share a PNG image', 'Simpan atau kongsi imej PNG'), function () { closeMenu(); if (window.exportWeekPng) exportWeekPng(); }]

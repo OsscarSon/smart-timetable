@@ -158,47 +158,6 @@
 })();
 
 ;
-/* === js/api.js === */
-// 调后端 /api/*：带上 Supabase 登录令牌（后端要求登录才能用云端 AI），统一错误提示。
-async function apiPost(path, body, ms) {
-  var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, ms || 45000);
-  try {
-    var h = { 'Content-Type': 'application/json' },
-        tok = window.cloud && cloud.token ? await cloud.token() : '';
-    if (tok) h.Authorization = 'Bearer ' + tok;
-    var r = await fetch(((window.MOCHI_CFG && MOCHI_CFG.apiBase) || '') + path, {
-      method: 'POST',
-      headers: h,
-      body: JSON.stringify(Object.assign({ lang: window.LANG || 'zh' }, body)),
-      signal: ctl.signal
-    });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok) {
-      var e = new Error(j.error || ('HTTP ' + r.status));
-      e.status = r.status;
-      e.code = j.code;
-      e.retry = +r.headers.get('retry-after') || 0;
-      throw e;
-    }
-    return j;
-  } finally {
-    clearTimeout(tm);
-  }
-}
-
-function apiErr(e) {
-  if (!e) return '未知错误';
-  if (e.name === 'AbortError') return '请求超时，请稍后再试';
-  if (e.status === 401) return '云端 AI 需要先登录账号（设置 → 账号与同步）';
-  if (e.status === 429) return e.message || '请求太频繁了，稍等一下再试';
-  var msg = String(e.message || e);
-  if (/failed to fetch|networkerror|load failed|offline/i.test(msg) || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-    return '当前离线或无法连接 AI 服务，手动添加照常可用';
-  }
-  return msg.slice(0, 120);
-}
-
-;
 /* === js/core.js === */
 // 共用常量、状态与小工具（所有 js 文件共享）
 var d=new Date();
@@ -1235,7 +1194,7 @@ if(_vmm)_vmm.onclick=function(){setVM('month')};
 var _wn0=document.getElementById('wn0');
 if(_wn0)_wn0.addEventListener('click',function(){selWd=defSel();drawDay()});
 
-// ＋ 菜单：手动添加 / 添加固定课程 / 一句话 AI / 拍照导入
+// ＋ 菜单：手动添加 / 添加固定课程 / 拍照导入课表
 (function(){
   var fab=document.getElementById('fab'),m=document.getElementById('fabm');
   if(!fab||!m)return;
@@ -1243,10 +1202,9 @@ if(_wn0)_wn0.addEventListener('click',function(){selWd=defSel();drawDay()});
   fab.onclick=function(ev){ev.stopPropagation();show(m.hidden)};
   document.addEventListener('click',function(ev){if(!m.hidden&&!m.contains(ev.target))show(false)});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')show(false)});
-  var fm0=document.getElementById('fm0'),fm1=document.getElementById('fm1'),fm2=document.getElementById('fm2'),fm3=document.getElementById('fm3');
+  var fm0=document.getElementById('fm0'),fm2=document.getElementById('fm2'),fm3=document.getElementById('fm3');
   if(fm0)fm0.onclick=function(){show(false);addOnDay()};
   if(fm3)fm3.onclick=function(){show(false);if(typeof openLesson==='function')openLesson(null)};
-  if(fm1)fm1.onclick=function(){show(false);if(typeof openAI==='function')openAI('quick')};
   if(fm2)fm2.onclick=function(){show(false);if(typeof openAI==='function')openAI('photo')};
   window.fabClose=function(){show(false)};
 })();
@@ -1276,98 +1234,6 @@ if(WIDE.matches)setTimeout(function(){if(VM!=='month'&&typeof wkScrollNow==='fun
 
 // 每 30 秒刷新倒计时和红线
 setInterval(function(){if(!document.hidden){drawNow();drawList();if(VM!=='month'&&typeof nowLine==='function')nowLine()}},30000);
-
-;
-/* === js/log.js === */
-// 整周重排：一次性安排交给 AI（失败时用本地规则）并重排。界面在「AI 助手 → 整周重排」（ai.js），这里只放逻辑。
-  var NUM={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'两':2};
-  function num(x){if(/^\d+$/.test(x))return +x;if(x.length===1)return NUM[x];if(x.length===2&&x[0]==='十')return 10+NUM[x[1]];if(x.length===2&&x[1]==='十')return NUM[x[0]]*10;return 0}
-  // 时间：3点 / 3点半 / 3点15分 / 三点一刻 / 15:30，可带 上午 下午 晚上 …
-  var TIME_RE=/(上午|早上|中午|下午|晚上|傍晚)?\s*(\d{1,2}|[一二三四五六七八九十两]{1,3})\s*(?:点钟?|时|:|：)\s*(半|一刻|三刻|\d{1,2})?\s*分?/;
-  var TIME_G=new RegExp(TIME_RE.source,'g');
-  var DUR_G=/(?:(?:\d+(?:\.\d+)?|[一二三四五六七八九十两]+)\s*个?\s*(?:半)?\s*小时|半小时|\d+\s*分钟)(?:半)?/g;
-  function durOf(c){
-    var m;if((m=c.match(/(\d+)\s*分钟/)))return +m[1];
-    if(/一个半小时/.test(c))return 90;if(/半小时/.test(c))return 30;
-    if((m=c.match(/(\d+(?:\.\d+)?|[一二三四五六七八九十两]+)\s*个?\s*小时/))){var v=/^[\d.]+$/.test(m[1])?parseFloat(m[1]):num(m[1]);return v>0?Math.round(v*60):0}
-    return 0}
-  function parse(clause){
-    var day=-1,m;
-    if((m=clause.match(/(?:周|礼拜|星期)([一二三四五六日天1-7])/))){var c=m[1];day=(c==='日'||c==='天'||c==='7')?6:(NUM[c]||+c)-1}
-    else if(/今天/.test(clause))day=todayIdx;else if(/明天/.test(clause))day=todayIdx+1;else if(/后天/.test(clause))day=todayIdx+2;
-    if(day<0||day>6)return null;
-    var s=14*60,t=clause.match(TIME_RE);
-    if(t){var h=num(t[2]),mi=0,q=t[3];
-      if(q==='半')mi=30;else if(q==='一刻')mi=15;else if(q==='三刻')mi=45;else if(q)mi=Math.min(59,+q);
-      if(/(下午|晚上|傍晚)/.test(t[1]||'')&&h<12)h+=12;if(t[1]==='中午'&&h<11)h+=12;s=h*60+mi}
-    else if(/早上|上午/.test(clause))s=9*60;else if(/中午/.test(clause))s=12*60;else if(/晚上|晚饭/.test(clause))s=19*60;
-    var dur=durOf(clause)||(/考试|比赛|旅行|聚会|看电影/.test(clause)?180:120);
-    s=Math.max(H0*60,Math.min(s,H1*60-30));var e=Math.min(s+dur,H1*60);
-    var ti=clause.replace(/(这|下)?(周|礼拜|星期)[一二三四五六日天1-7]|今天|明天|后天/g,'').replace(TIME_G,'').replace(DUR_G,'').replace(/^[\s,，我有要会想去和与跟]+/,'').replace(/[。！!]/g,'').trim()||'活动';
-    var ic=/球|跑|运动|健身|游泳|比赛/.test(ti)?'🏃 ':/吃|饭|聚|火锅/.test(ti)?'🍽️ ':/考/.test(ti)?'📝 ':'📌 ';
-    return {day:day,s:s,e:e,t:ic+ti.slice(0,12),c:/考/.test(ti)?'pink':/球|跑|运动|比赛/.test(ti)?'lemon':'peach'};
-  }
-  // 给 x 找一个新位置（同样时长，离原来最近；今天以后的天里找）
-  function relocate(x){
-    var dur=x.e-x.s;
-    for(var dd=0;dd<7;dd++){var day=(x.day+dd)%7,best=null;
-      for(var t=H0*60;t+dur<=H1*60;t+=15){
-        if(!free(day,t,t+dur,x))continue;
-        var dist=Math.abs(t-x.s);if(best===null||dist<best.d)best={t:t,d:dist}}
-      if(best!==null){x.day=day;x.s=best.t;x.e=best.t+dur;return true}}
-    return false;
-  }
-  function addEvent(ev){
-    var moved=[];
-    data.filter(function(x){return x.day===ev.day&&ovl(x,ev)}).forEach(function(x){
-      data.push(ev);                       // 暂时放入新活动，避免挪回原位
-      var ok=relocate(x);
-      data.pop();
-      if(ok)moved.push('「'+x.t+'」→周'+DAYS[x.day]+' '+tmin(x.s));
-      else{data=data.filter(function(y){return y!==x});moved.push('「'+x.t+'」排不下，已暂时移除')}
-    });
-    data.push(ev);
-    return moved;
-  }
-  function localPlan(txt,say){
-    var raw=txt.split(/[，,；;。\n]+/).filter(Boolean),cl=[],n=0,miss=[];
-    raw.forEach(function(c){      // “…打球，一个半小时”：只有时长 / 时间、没有日期的片段，并回上一句
-      var hasDay=/(?:周|礼拜|星期)[一二三四五六日天1-7]|今天|明天|后天/.test(c);
-      if(!hasDay&&cl.length&&(durOf(c)||TIME_RE.test(c)))cl[cl.length-1]+='，'+c;else cl.push(c)});
-    cl.forEach(function(c){var ev=parse(c);if(!ev){miss.push(c);return}
-      var mv=addEvent(ev);n++;
-      say('✅ 周'+DAYS[ev.day]+' '+tmin(ev.s)+'–'+tmin(ev.e)+' '+ev.t+(mv.length?'；已重排 '+mv.join('、'):''))});
-    if(miss.length)say('🤔 没看懂时间：'+miss.join('、')+'（请写“周六”“明天”等）');
-    if(n){save();draw()}
-  }
-  function str14(v){return String(v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,14)}
-  // 校验 AI / 本机模型给的整周安排（既认新格式 s/e 分钟，也认旧格式 h/len）：任何一条不合格就整体放弃，退回本地规则
-  function clean(l){
-    if(!Array.isArray(l))return null;var out=[];
-    for(var i=0;i<l.length;i++){var x=l[i]||{},day=+x.day,s,e;
-      if(x.s!=null){s=Math.round(+x.s);e=Math.round(+x.e)}else{s=Math.round(+x.h*60);e=s+Math.round(+x.len*60)}
-      if(!(day>=0&&day<=6)||day%1||!isFinite(s)||!isFinite(e)||e<=s||e-s>240||s<D0*60||e>D1*60||!x.t||hiddenDay(day))return null;
-      if(fxHit(day,s,e))return null;
-      var o={day:day,s:s,e:e,t:str14(x.t),c:COLS.indexOf(x.c)>=0?x.c:'peach'};
-      if(out.some(function(y){return y.day===o.day&&ovl(y,o)}))return null;out.push(o)}
-    return out}
-  // 整周重排：云端 AI → 本地规则。say(文字) 用来显示进度和说明。
-  async function replan(txt,say,onDone){
-    var body={text:txt,events:data.map(function(x){return {day:x.day,s:x.s,e:x.e,t:x.t,c:x.c}}),today:(curW===thisW?todayIdx:-1),hours:[H0,H1],fixed:fixedForAI(),
-      hidden:DAYS.filter(function(n,i){return hiddenDay(i)}).map(function(n){return '周'+n}),
-      week:isoOf(wsDn(curW))+' 起的一周（一周从周'+DAYS[SET.ws]+'开始，列顺序：'+visDays().map(function(i){return DAYS[i]}).join('')+'）',
-      homework:(typeof hwPending==='function'?hwPending():[])},j;
-    try{
-      j=await apiPost('/api/plan',body,60000);
-      var ev=clean(j.events);
-      if(!ev)throw new Error('AI 的结果排到了固定时段/隐藏的日子，或格式不对');
-      data=ev;save();draw();
-      say('🤖 AI 已重排');(j.notes||[]).slice(0,4).forEach(function(n){say('💡 '+String(n).slice(0,60))});
-    }catch(e){
-      say('🔌 AI 未连接（'+apiErr(e)+'），先用本地规则排');
-      localPlan(txt,say);
-    }
-    if(onDone)onDone()}
 
 ;
 /* === js/remind.js === */
@@ -2795,106 +2661,71 @@ var Undo=(function(){
 
 ;
 /* === js/ai.js === */
-// ✨ AI 助手（一个入口、三个标签）：
-//   一句话 / 语音 → 活动、作业；拍课表照片 → 固定课程；整周重排（把特别安排放进去，冲突的旧安排自动挪开）。
-// AI 只“解析”，先在这里预览、勾选，确认后才写入数据（整周重排例外：它本来就是改整周，改完会在 说明 里告诉你）。后端：api/ai.js、api/plan.js
+// 📷 拍照导入课表（纯本机离线 OCR：Tesseract.js，图片仅在当前设备处理、绝不上传）。
+// 识别结果仅作为候选，逐项核对 / 修改后点「加入」才会写入固定课表，并接入撤销。
 (function(){
-  var m=document.getElementById('mask6'),q=document.getElementById('aiq'),pq=document.getElementById('aipl'),msg=document.getElementById('aimsg'),
-      list=document.getElementById('ail'),go=document.getElementById('aigo'),ok=document.getElementById('aiok'),
-      mic=document.getElementById('aimic'),img=document.getElementById('aiimg'),rw=document.getElementById('airw'),rep=document.getElementById('airep'),
-      tabs=document.getElementById('aitabs');
-  var S={tab:'quick',kind:'',items:[],busy:false};
-  function say(t){msg.textContent=t||''}
+  var m=document.getElementById('mask6');
+  if(!m)return;
+  var msg=document.getElementById('aimsg'),list=document.getElementById('ail'),
+      ok=document.getElementById('aiok'),img=document.getElementById('aiimg'),
+      rw=document.getElementById('airw'),rep=document.getElementById('airep'),
+      ocrl=document.getElementById('aiocrl'),engnote=document.getElementById('aiengnote'),
+      dlgEl=m.querySelector('.dlg'),aix=document.getElementById('aix'),fxph=document.getElementById('fxph');
+  var S={items:[],busy:false,ocr:null,ocrLang:'latin'},thumbUrl=null;
 
-  function setTab(t){
-    leaveReview();S.tab=t;S.items=[];S.kind='';list.innerHTML='';say('');ok.hidden=true;rw.hidden=true;stopMic();
-    [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
-    [].forEach.call(m.querySelectorAll('.aip'),function(p){p.hidden=p.getAttribute('data-p')!==t});
-    go.hidden=t==='photo';go.textContent=t==='plan'?'重排整周':'解析';if(t==='photo'&&typeof paintEng==='function')paintEng()}
-  [].forEach.call(tabs.children,function(b){b.onclick=function(){setTab(b.getAttribute('data-t'))}});
-
-  function openAI(tab){
-    if(tab===true)tab='photo';else if(!tab)tab='quick';
-    q.value='';pq.value='';setTab(tab);
-    m.classList.add('show');
-    if(tab==='photo')setTimeout(function(){img.click()},50);else setTimeout(function(){(tab==='plan'?pq:q).focus()},50)}
-  var dlgEl=m.querySelector('.dlg');
-  function leaveReview(){dlgEl.classList.remove('rv')}
-  function close(){m.classList.remove('show');stopMic();leaveReview();if(thumbUrl){URL.revokeObjectURL(thumbUrl);thumbUrl=null}}
-  m.onclick=close;document.getElementById('aix').onclick=close;
-  document.getElementById('fxph').onclick=function(){openAI('photo')};
-
-  async function post(body){
-    try{return await apiPost('/api/ai',body,45000)}
-    catch(e){e.message=apiErr(e);throw e}}
-  function busy(b,t){S.busy=b;go.disabled=b;mic.disabled=b;say(b?t:'')}
-  function fail(e){busy(false);say('出错了：'+apiErr(e)+'（手动添加照常可用）'+(S.tab==='photo'&&window.OCR&&S.engine==='cloud'?' 拍照可以改用上面的「本机 OCR」（免费，图片不上传）。':''))}
-
-  // ---- 一句话 / 整周重排 ----
-  go.onclick=async function(){
-    if(S.busy)return;
-    if(S.tab==='plan'){
-      var lines=pq.value.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);if(!lines.length){pq.focus();return}
-      list.innerHTML='';busy(true,'正在重排…');
-      function ps(t){var r=el('div','msg pl',t);list.appendChild(r);while(list.children.length>10)list.removeChild(list.firstChild);list.scrollTop=list.scrollHeight}
-      await replan(lines.join('，'),ps,function(){busy(false);say('排完了，去课表看看吧 🐱')});
-      return}
-    var t=q.value.trim();if(!t){q.focus();return}
-    stopMic();busy(true,'正在理解你的话…');
-    try{var j=await post({mode:'quick',text:t,today:isoOf(todayDn),wd:todayIdx});
-      busy(false);S.kind='quick';S.items=(j.items||[]).map(normItem);renderQuick(j.notes||[])}
-    catch(e){fail(e)}};
-  function normItem(it){if(it&&it.type==='event'&&it.s==null&&it.h!=null){it.s=it.h*60;it.e=it.s+(it.len||1)*60}return it}
-
-  function conflict(it){            // 只检查已经存在的手动安排（同一周、同一天、时间重叠）
-    var dn=dnFromIso(it.date);if(dn===null)return false;
-    var w=Math.floor((dn+3-SET.ws)/7),wd=dnDate(dn).wd;
-    return (WK[w]||[]).some(function(x){return x.day===wd&&ovl(x,it)})}
-  function row(txt,warn,checked){
-    var r=el('label','tp ai-it'),cb=el('input');cb.type='checkbox';cb.checked=checked!==false;
-    var n=el('div','n');n.appendChild(document.createTextNode(txt));
-    if(warn)n.appendChild(el('small','w',warn));
-    r.appendChild(cb);r.appendChild(n);list.appendChild(r);return cb}
-  function renderQuick(notes){
-    list.innerHTML='';rw.hidden=true;
-    if(!S.items.length){say(notes.join(' ')||'没听懂要加什么，换个说法试试～');ok.hidden=true;return}
-    S.items.forEach(function(it){
-      if(it.type==='homework'){it.cb=row('📝 作业：'+it.t+(it.sb?'（'+it.sb+'）':'')+(it.due?' · 截止 '+it.due:' · 没有截止日期'))}
-      else{
-        var dn=dnFromIso(it.date),wdx=dn===null?'?':DAYS[dnDate(dn).wd],bad=dn===null||!(it.s>=0)||!(it.e>it.s)||it.e>1440;
-        it.cb=row('📅 '+it.date+' 周'+wdx+' '+(bad?'?':tmin(it.s)+'–'+tmin(it.e))+' · '+it.t+(it.every?' · 每'+(it.every>1?it.every+' ':'')+'周重复':''),
-          bad?'日期或时间不对':conflict(it)?'⚠️ 和已有安排时间重叠':'',!bad);
-        if(bad)it.cb.disabled=true}});
-    say(notes.join(' ')||'勾选要加入的，再点「加入」。');ok.hidden=false}
-
-  // ---- 拍照识别的两种方式：云端 AI（默认）/ 本机 OCR（开源 Tesseract.js，图片不上传；结果只是候选，必须逐项核对）----
-  var eng=document.getElementById('aieng'),ocrl=document.getElementById('aiocrl'),engnote=document.getElementById('aiengnote'),thumbUrl=null;
   function lsget(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
   function lsset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  S.engine=lsget('ai-photo-engine','cloud');S.ocrLang=lsget('ai-ocr-lang',window.LANG==='zh'?'zh':'latin');
-  function paintEng(){
-    [].forEach.call(eng.children,function(b){var on=b.getAttribute('data-e')===S.engine;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
-    [].forEach.call(ocrl.querySelectorAll('[data-l]'),function(b){var on=b.getAttribute('data-l')===S.ocrLang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
-    ocrl.hidden=S.engine!=='ocr';
-    engnote.textContent=S.engine==='ocr'?'本机 OCR 免费，图片只在这台设备上处理，不会上传；第一次要下载识别引擎。对“星期在上、时间在左”的网格课表最有效。识别难免出错，所以每一项都要你核对，也可以直接修改。':''}
-  [].forEach.call(eng.children,function(b){b.onclick=function(){S.engine=b.getAttribute('data-e');lsset('ai-photo-engine',S.engine);paintEng()}});
-  [].forEach.call(ocrl.querySelectorAll('[data-l]'),function(b){b.onclick=function(){S.ocrLang=b.getAttribute('data-l');lsset('ai-ocr-lang',S.ocrLang);paintEng()}});
-  if(!window.OCR){eng.hidden=true;S.engine='cloud'}
+  S.ocrLang=lsget('ai-ocr-lang',window.LANG==='zh'?'zh':'latin');
+
+  function say(t){if(msg)msg.textContent=t||''}
+  function busy(b,t){S.busy=b;if(img)img.disabled=b;say(b?t:'')}
+  function leaveReview(){if(dlgEl)dlgEl.classList.remove('rv')}
+  function paintLang(){
+    if(ocrl){
+      [].forEach.call(ocrl.querySelectorAll('[data-l]'),function(b){
+        var on=b.getAttribute('data-l')===S.ocrLang;
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-pressed',on?'true':'false')})}
+    if(engnote){
+      engnote.textContent=window.OCR
+        ?'对“星期在上、时间在左”的网格课表效果最好；首次使用需联网下载一次识别引擎（约 10–15 MB），之后可离线使用。'
+        :'本机 OCR 模块未加载，请刷新页面或手动添加课程。'}}
+
+  function openPhotoImport(){
+    leaveReview();
+    S.items=[];S.ocr=null;
+    if(list)list.innerHTML='';
+    if(ok)ok.hidden=true;
+    if(rw)rw.hidden=true;
+    if(rep)rep.checked=false;
+    say('');
+    paintLang();
+    m.classList.add('show')}
+  function close(){
+    m.classList.remove('show');
+    leaveReview();
+    if(thumbUrl){URL.revokeObjectURL(thumbUrl);thumbUrl=null}}
+
+  m.onclick=close;
+  if(aix)aix.onclick=close;
+  if(fxph)fxph.onclick=openPhotoImport;
+  if(ocrl){
+    [].forEach.call(ocrl.querySelectorAll('[data-l]'),function(b){
+      b.onclick=function(){
+        S.ocrLang=b.getAttribute('data-l');
+        lsset('ai-ocr-lang',S.ocrLang);
+        paintLang()}})}
+
   async function ocrConsent(){
-    var k='ocr-ok-'+S.ocrLang;if(lsget(k,'')==='1')return true;
-    if(!(await askConfirm('本机 OCR 第一次使用要下载识别引擎和语言包（约 10–15 MB，只下载一次，之后可离线用）。图片始终只在这台设备上处理，不会上传。现在开始吗？',{title:'下载本机 OCR',okText:'开始下载'})))return false;
+    var k='ocr-ok-'+S.ocrLang;
+    if(lsget(k,'')==='1')return true;
+    if(typeof askConfirm==='function'){
+      var yes=await askConfirm('本机 OCR 第一次使用要下载识别引擎和语言包（约 10–15 MB，只下载一次，之后可离线用）。图片始终只在这台设备上处理，不会上传。现在开始吗？',{title:'下载本机 OCR',okText:'开始下载'});
+      if(!yes)return false}
     lsset(k,'1');return true}
-  async function runOcr(f){
-    if(S.busy)return;if(!(await ocrConsent())){say('已取消。');return}
-    busy(true,'正在准备本机 OCR…');
-    try{
-      var res=await OCR.recognize(f,{lang:S.ocrLang,onProgress:function(st,p){say(st==='lib'?'正在加载识别引擎…':st==='data'?'正在下载识别数据 '+p+'%（只下载一次）…':'正在识别 '+p+'%…')}});
-      busy(false);S.kind='photo';S.ocr=res;
-      S.items=res.lessons.map(function(l){return {day:l.day,s:l.s,e:l.e,t:l.t,room:l.room||'',teacher:l.teacher||'',low:!!l.low,guess:!!l.guessedTime,conf:l.conf}});
-      if(thumbUrl)URL.revokeObjectURL(thumbUrl);thumbUrl=URL.createObjectURL(f);renderOcr(res)}
-    catch(e){busy(false);say(String(e&&e.message)==='ocr-lib'?'识别引擎没能加载（第一次需要联网下载）。请检查网络，或改用云端 AI。':'本机 OCR 出错了：'+String((e&&e.message)||e).slice(0,80)+'。可以改用云端 AI，或手动添加。')}}
-  function toHM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-  function fromHM(v){var m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?+m[1]*60+(+m[2]):null}
+
+  function toHM(mn){return String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0')}
+  function fromHM(v){var x=/^(\d{1,2}):(\d{2})$/.exec(v||'');return x?+x[1]*60+(+x[2]):null}
   function ocrNote(res){
     var n=[];
     if(res.notes.indexOf('noTimes')>=0)n.push('没找到时间栏，时间是我猜的，请务必改成正确的。');
@@ -2902,124 +2733,110 @@ var Undo=(function(){
     if(res.notes.indexOf('merged')>=0||res.notes.indexOf('spanned')>=0)n.push('相邻同名或跨行的课已合并成一节。');
     if(res.notes.indexOf('fewWords')>=0)n.push('图里认出的文字太少。');
     return n.join(' ')+(n.length?' ':'')}
+
   function ocrRow(it){
-    var r=el('div','tp ai-it ocr-it'+(it.low||it.guess?' low':'')),lab=el('label','ocr-ck'),cb=el('input');cb.type='checkbox';cb.checked=!(it.low||it.guess);lab.setAttribute('aria-label','加入这一节');lab.appendChild(cb);it.cb=cb;
+    var r=el('div','tp ai-it ocr-it'+(it.low||it.guess?' low':''));
+    var lab=el('label','ocr-ck'),cb=el('input');
+    cb.type='checkbox';cb.checked=!(it.low||it.guess);
+    lab.setAttribute('aria-label','加入这一节');
+    lab.appendChild(cb);it.cb=cb;
     var f=el('div','n ocr-f'),r1=el('div','ocr-r1'),r2=el('div','ocr-r2');
-    var ds=el('select');ds.setAttribute('aria-label','星期');DAYS.forEach(function(d,i){var o=el('option',null,'周'+d);o.value=i;if(i===it.day)o.selected=true;ds.appendChild(o)});ds.onchange=function(){it.day=+ds.value};
-    var ti=el('input');ti.type='time';ti.step=300;ti.value=toHM(it.s);ti.setAttribute('aria-label','开始时间');ti.onchange=function(){var v=fromHM(ti.value);if(v!==null)it.s=v};
-    var te=el('input');te.type='time';te.step=300;te.value=toHM(it.e);te.setAttribute('aria-label','结束时间');te.onchange=function(){var v=fromHM(te.value);if(v!==null)it.e=v};
-    var tt=el('input');tt.type='text';tt.maxLength=40;tt.value=it.t;tt.setAttribute('aria-label','课程名称');tt.oninput=function(){it.t=tt.value.trim()};
-    var tr=el('input');tr.type='text';tr.maxLength=20;tr.value=it.room;tr.placeholder='教室';tr.setAttribute('aria-label','教室');tr.oninput=function(){it.room=tr.value.trim()};
-    r1.appendChild(ds);r1.appendChild(ti);r1.appendChild(el('span',null,'–'));r1.appendChild(te);r2.appendChild(tt);r2.appendChild(tr);f.appendChild(r1);f.appendChild(r2);
-    if(it.guess)f.appendChild(el('small','w','时间是猜的，请改成正确的'));else if(it.low)f.appendChild(el('small','w','识别把握较低（'+it.conf+'%），请核对'));
-    r.appendChild(lab);r.appendChild(f);return r}
+    var ds=el('select');ds.setAttribute('aria-label','星期');
+    DAYS.forEach(function(d,i){var o=el('option',null,'周'+d);o.value=i;if(i===it.day)o.selected=true;ds.appendChild(o)});
+    ds.onchange=function(){it.day=+ds.value};
+    var ti=el('input');ti.type='time';ti.step=300;ti.value=toHM(it.s);ti.setAttribute('aria-label','开始时间');
+    ti.onchange=function(){var v=fromHM(ti.value);if(v!==null)it.s=v};
+    var te=el('input');te.type='time';te.step=300;te.value=toHM(it.e);te.setAttribute('aria-label','结束时间');
+    te.onchange=function(){var v=fromHM(te.value);if(v!==null)it.e=v};
+    var tt=el('input');tt.type='text';tt.maxLength=60;tt.value=it.t;tt.setAttribute('aria-label','课程名称');
+    tt.oninput=function(){it.t=tt.value.trim()};
+    var tr=el('input');tr.type='text';tr.maxLength=20;tr.value=it.room;tr.placeholder='教室';tr.setAttribute('aria-label','教室');
+    tr.oninput=function(){it.room=tr.value.trim()};
+    r1.appendChild(ds);r1.appendChild(ti);r1.appendChild(el('span',null,'–'));r1.appendChild(te);
+    r2.appendChild(tt);r2.appendChild(tr);
+    f.appendChild(r1);f.appendChild(r2);
+    if(it.guess)f.appendChild(el('small','w','时间是猜的，请改成正确的'));
+    else if(it.low)f.appendChild(el('small','w','识别把握较低（'+it.conf+'%），请核对'));
+    r.appendChild(lab);r.appendChild(f);
+    return r}
+
   function renderOcr(res){
+    if(!list)return;
     list.innerHTML='';
-    var im=el('img','ocr-thumb');im.src=thumbUrl;im.alt='你选的课表图片';im.onclick=function(){im.classList.toggle('big')};list.appendChild(im);
-    if(!S.items.length){say(ocrNote(res)+'没识别到课程。拍得再正、再清楚一点，或改用云端 AI。');ok.hidden=true;rw.hidden=true;return}
+    var im=el('img','ocr-thumb');im.src=thumbUrl;im.alt='你选的课表图片';
+    im.onclick=function(){im.classList.toggle('big')};
+    list.appendChild(im);
+    if(!S.items.length){
+      say(ocrNote(res)+'没识别到课程。拍得更正、更清晰些，或手动添加。');
+      if(ok)ok.hidden=true;if(rw)rw.hidden=true;return}
     S.items.sort(function(a,b){return a.day-b.day||a.s-b.s});
-    dlgEl.classList.add('rv');      // 核对模式：收起页签和说明，让列表占满、按钮始终可见
-    var back=el('button','chip as','← 重新选择图片');back.type='button';back.onclick=function(){leaveReview();list.innerHTML='';S.items=[];ok.hidden=true;rw.hidden=true;say('')};list.insertBefore(back,list.firstChild);
+    if(dlgEl)dlgEl.classList.add('rv');
+    var back=el('button','chip as','← 重新选择图片');back.type='button';
+    back.onclick=function(){
+      leaveReview();list.innerHTML='';S.items=[];
+      if(ok)ok.hidden=true;if(rw)rw.hidden=true;say('')};
+    list.insertBefore(back,list.firstChild);
     S.items.forEach(function(it){list.appendChild(ocrRow(it))});
-    if(res.unplaced&&res.unplaced.length){var d=el('details','ocr-un');d.appendChild(el('summary',null,'没有放进课表的文字（'+res.unplaced.length+'）'));d.appendChild(el('div','msg',res.unplaced.join(' · ')));list.appendChild(d)}
-    rep.checked=false;rw.hidden=!FX.length;
-    say('识别到 '+S.items.length+' 节课（平均把握 '+res.stats.avgConf+'%）。'+ocrNote(res)+'请对照上面的图片逐项核对，可以直接修改；把握较低的已经取消勾选。');ok.hidden=false}
+    if(res.unplaced&&res.unplaced.length){
+      var d=el('details','ocr-un');
+      d.appendChild(el('summary',null,'没有放进课表的文字（'+res.unplaced.length+'）'));
+      d.appendChild(el('div','msg',res.unplaced.join(' · ')));
+      list.appendChild(d)}
+    if(rep)rep.checked=false;
+    if(rw)rw.hidden=!FX.length;
+    say('识别到 '+S.items.length+' 节课（平均把握 '+res.stats.avgConf+'%）。'+ocrNote(res)+'请对照上面的图片逐项核对，可以直接修改；把握较低的已自动取消勾选。');
+    if(ok)ok.hidden=false}
 
-  // ---- 拍照 ----
-  img.onchange=async function(){
-    var f=img.files&&img.files[0];img.value='';if(!f||S.busy)return;
-    if(S.engine==='ocr'&&window.OCR){runOcr(f);return}
-    busy(true,'正在压缩图片…');
+  async function runOcr(f){
+    if(S.busy)return;
+    if(!window.OCR){say('本机 OCR 模块未加载，请刷新页面或手动添加。');return}
+    if(!(await ocrConsent())){say('已取消。');return}
+    busy(true,'正在准备本机 OCR…');
     try{
-      var b64=await shrink(f);busy(true,'正在识别课表（可能要 10–20 秒）…');
-      var j=await post({mode:'photo',image:b64,mime:'image/jpeg'});
-      busy(false);S.kind='photo';S.items=j.lessons||[];renderPhoto(j.notes||[])}
-    catch(e){fail(e)}};
-  function shrink(f){             // 最长边压到 1600px、JPEG，保证在 Vercel 请求体限制内
-    return new Promise(function(res,rej){
-      var u=URL.createObjectURL(f),im=new Image();
-      im.onload=function(){
-        var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
-        c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-        c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-        var d=c.toDataURL('image/jpeg',.82);res(d.slice(d.indexOf(',')+1))};
-      im.addEventListener('error',function(){URL.revokeObjectURL(u);rej(new Error('这张图片打不开'))});im.src=u})}
-  function renderPhoto(notes){
-    list.innerHTML='';
-    if(!S.items.length){say(notes.join(' ')||'没识别到课程，换一张更清晰的试试～');ok.hidden=true;rw.hidden=true;return}
-    S.items.sort(function(a,b){return a.day-b.day||a.s-b.s});
-    S.items.forEach(function(it){
-      it.cb=row('周'+DAYS[it.day]+' '+tmin(it.s)+'–'+tmin(it.e)+' · '+it.t+(it.room?' · '+it.room:'')+(it.teacher?' · '+it.teacher:''))});
-    rep.checked=false;rw.hidden=!FX.length;
-    say('识别到 '+S.items.length+' 节课。'+(notes.join(' ')||'请核对后再加入～'));ok.hidden=false}
+      var res=await OCR.recognize(f,{
+        lang:S.ocrLang,
+        onProgress:function(st,p){
+          say(st==='lib'?'正在加载识别引擎…':st==='data'?'正在下载识别数据 '+p+'%（只下载一次）…':'正在识别 '+p+'%…')}});
+      busy(false);S.ocr=res;
+      S.items=res.lessons.map(function(l){
+        return {day:l.day,s:l.s,e:l.e,t:l.t,room:l.room||'',teacher:l.teacher||'',low:!!l.low,guess:!!l.guessedTime,conf:l.conf}});
+      if(thumbUrl)URL.revokeObjectURL(thumbUrl);
+      thumbUrl=URL.createObjectURL(f);
+      renderOcr(res)}
+    catch(e){
+      busy(false);
+      say(String(e&&e.message)==='ocr-lib'
+        ?'识别引擎没能加载（首次使用需要联网下载）。请检查网络，或手动添加。'
+        :'本机 OCR 出错了：'+String((e&&e.message)||e).slice(0,80)+'。拍得更正、更清晰些，或手动添加。')}}
 
-  // ---- 写入 ----
-  ok.onclick=async function(){
-    var pick=S.items.filter(function(it){return it.cb&&it.cb.checked&&!it.cb.disabled});
-    if(!pick.length){say('还没有勾选任何一项');return}
-    if(S.kind==='photo'){
-      var bad=pick.filter(function(it){return !it.t||!(it.e>it.s)||it.s<0||it.e>1440});      // 核对时可能改坏：名称不能空，结束要晚于开始
-      [].forEach.call(list.querySelectorAll('.ai-it.bad'),function(n){n.classList.remove('bad')});
-      if(bad.length){bad.forEach(function(it){var n=it.cb&&it.cb.closest&&it.cb.closest('.ai-it');if(n)n.classList.add('bad')});say(bad.length+' 节课的名称或时间不对（结束要晚于开始）。请先改好，或取消勾选。');return}
-      if(rep.checked&&FX.length&&!(await askConfirm('会先清空现有的 '+FX.length+' 节固定课程，确定？',{okText:'清空并替换',danger:true})))return;
-      var psnap=Undo.snap();
-      if(rep.checked)FX=[];
+  if(img){
+    img.onchange=function(){
+      var f=img.files&&img.files[0];img.value='';
+      if(!f||S.busy)return;
+      runOcr(f)}}
+
+  if(ok){
+    ok.onclick=async function(){
+      var pick=S.items.filter(function(it){return it.cb&&it.cb.checked&&!it.cb.disabled});
+      if(!pick.length){say('还没有勾选任何一项');return}
+      var bad=pick.filter(function(it){return !it.t||!(it.e>it.s)||it.s<0||it.e>1440});
+      if(list)[].forEach.call(list.querySelectorAll('.ai-it.bad'),function(n){n.classList.remove('bad')});
+      if(bad.length){
+        bad.forEach(function(it){var n=it.cb&&it.cb.closest&&it.cb.closest('.ai-it');if(n)n.classList.add('bad')});
+        say(bad.length+' 节课的名称或时间不对（结束要晚于开始）。请先改好，或取消勾选。');return}
+      if(rep&&rep.checked&&FX.length&&!(await askConfirm('会先清空现有的 '+FX.length+' 节固定课程，确定？',{okText:'清空并替换',danger:true})))return;
+      var psnap=window.Undo?Undo.snap():null;
+      if(rep&&rep.checked)FX=[];
       pick.forEach(function(it){FX.push({id:uid(),day:it.day,s:it.s,e:it.e,t:it.t,room:it.room,teacher:it.teacher,type:'课',wk:null,c:subjCol(it.t)})});
-      fxSave();rFx();draw();Undo.toast('已加入 '+pick.length+' 节课',psnap)}
-    else{
-      var snap=Undo.snap(),touched={};
-      pick.forEach(function(it){
-        if(it.type==='homework'){HW.push({id:uid(),done:0,ts:Date.now(),t:it.t,sb:it.sb,due:it.due,note:'',link:''});return}
-        var dn=dnFromIso(it.date),wd=dnDate(dn).wd,w=Math.floor((dn+3-SET.ws)/7);
-        if(it.every>0)RP.push({id:uid(),day:wd,s:it.s,e:it.e,t:it.t,c:it.c,a0:dn,ev:it.every,un:it.until?dnFromIso(it.until):null,sk:[],xh:true});
-        else{(WK[w]=WK[w]||[]).push({day:wd,s:it.s,e:it.e,t:it.t,c:it.c});touched[w]=1}});
-      Object.keys(touched).forEach(function(w){saveWeek(+w)});
-      rpSave();save();hwSave();if(typeof rHw==='function')rHw();draw();if(typeof bnr==='function')bnr();Undo.toast('已加入 '+pick.length+' 项',snap)}
-    close()};
+      fxSave();rFx();draw();
+      if(window.Undo)Undo.toast('已加入 '+pick.length+' 节课',psnap);
+      else if(window.showToast)showToast('已加入 '+pick.length+' 节课');
+      close()}}
 
-  // ---- 语音：手机 App 用开源插件 @capacitor-community/speech-recognition（弹出系统语音识别窗口）；
-  //      网页用浏览器自带 Web Speech API；两个都没有就隐藏按钮 ----
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,SRL=['zh-CN','en-US','ms-MY'];
-  // 语音识别语言可以和界面语言不同：界面用英文、嘴上说中文的人很多。点 🎤 旁边的小按钮切换，记在这台设备上
-  function srLang(){var v='';try{v=localStorage.getItem('ai-sr-lang')||''}catch(e){}return SRL.indexOf(v)>=0?v:({en:'en-US',ms:'ms-MY',zh:'zh-CN'}[window.LANG]||'en-US')}
-  function nativeSR(){var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;
-    return (C.Plugins&&C.Plugins.SpeechRecognition)||(C.registerPlugin?C.registerPlugin('SpeechRecognition'):null)}
-  var NSR=nativeSR(),nbusy=false;
-  if(!SR&&!NSR)mic.hidden=true;
-  function stopMic(){if(nbusy&&NSR){try{NSR.stop()}catch(e){}}if(rec){try{rec.stop()}catch(e){}}}
-  async function nativeListen(){
-    if(nbusy){stopMic();return}
-    try{
-      var av=await NSR.available();if(av&&av.available===false){say('这台手机没有可用的语音识别（需要 Google 语音服务）');return}
-      var p=await NSR.checkPermissions();if(!p||p.speechRecognition!=='granted')p=await NSR.requestPermissions();
-      if(!p||p.speechRecognition!=='granted'){say('没有麦克风权限，请在手机设置里允许');return}
-      nbusy=true;mic.textContent='⏹ 停止';mic.classList.add('rec');say('在听…');
-      var base=q.value?q.value.replace(/\s*$/,'')+' ':'';
-      var r=await NSR.start({language:srLang(),maxResults:1,partialResults:false,popup:true}),t=r&&r.matches&&r.matches[0]||'';
-      if(t)q.value=(base+t).slice(0,300);
-    }catch(e){say('语音识别失败：'+(e&&e.message||e))}
-    nbusy=false;mic.textContent='🎤 语音';mic.classList.remove('rec');
-    if(q.value.trim()&&!S.busy)say('说完了？点「解析」。')}
-  mic.onclick=function(){
-    if(NSR){nativeListen();return}
-    if(rec){stopMic();return}
-    rec=new SR();rec.lang=srLang();rec.interimResults=true;rec.continuous=false;
-    var base=q.value?q.value.replace(/\s*$/,'')+' ':'';
-    rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q.value=(base+t).slice(0,300)};
-    rec.onend=function(){rec=null;mic.textContent='🎤 语音';mic.classList.remove('rec');if(q.value.trim()&&!S.busy)say('说完了？点「解析」。')};
-    rec.addEventListener('error',function(e){say(e.error==='not-allowed'?'没有麦克风权限，请在浏览器里允许':'语音识别失败：'+e.error)});
-    try{rec.start();mic.textContent='⏹ 停止';mic.classList.add('rec');say('在听…')}catch(e){rec=null}};
-  window.openAI=openAI;
+  paintLang();
+  window.openPhotoImport=openPhotoImport;
+  window.openAI=openPhotoImport;
 })();
-
-// 🎤 语言小按钮：中文 → English → Melayu 循环
-(function(){
-  var b=document.getElementById('aimlang');if(!b)return;
-  var N={'zh-CN':'🎤 中文','en-US':'🎤 English','ms-MY':'🎤 Melayu'},L=['zh-CN','en-US','ms-MY'];
-  function cur(){var v='';try{v=localStorage.getItem('ai-sr-lang')||''}catch(e){}return L.indexOf(v)>=0?v:({en:'en-US',ms:'ms-MY',zh:'zh-CN'}[window.LANG]||'en-US')}
-  function paint(){b.textContent=N[cur()];b.setAttribute('aria-label','Speech language')}
-  b.onclick=function(){var n=L[(L.indexOf(cur())+1)%3];try{localStorage.setItem('ai-sr-lang',n)}catch(e){}paint()};
-  paint()})();
 
 ;
 /* === js/icsimport.js === */
@@ -4442,7 +4259,7 @@ document.querySelectorAll('[data-go]').forEach(function (b) {
     dw.appendChild(top);
 
     addGroup(dw, loc('快捷工具', 'Quick tools', 'Alat pantas'), [
-      ['✨', loc('AI 助手', 'AI assistant', 'Pembantu AI'), loc('一句话添加 · 拍照导入 · 整周重排', 'Quick add · Photo import · Weekly plan', 'Tambah pantas · Import foto · Susun minggu'), function () { closeMenu(); if (window.openAI) openAI('quick'); }],
+      ['📷', loc('拍照导入课表', 'Import from photo', 'Import dari foto'), loc('本机免费识别，图片不上传', 'Free offline OCR, stays on device', 'OCR percuma luar talian'), function () { closeMenu(); if (window.openAI) openAI('photo'); }],
       ['🔍', loc('搜索', 'Search', 'Carian'), loc('课程、活动、任务、提醒', 'Classes, events, tasks, reminders', 'Kelas, acara, tugasan, peringatan'), function () { closeMenu(); if (typeof openSearch === 'function') openSearch(); }],
       ['🏫', loc('管理固定课表', 'Manage fixed timetable', 'Urus jadual tetap'), loc('节次、课程、多个课表', 'Periods, courses, timetables', 'Waktu, kelas, jadual'), function () { openSet('tt'); }],
       ['🖼️', loc('导出本周课表图片', 'Export week as image', 'Eksport imej minggu'), loc('生成 PNG 图片保存或分享', 'Save or share a PNG image', 'Simpan atau kongsi imej PNG'), function () { closeMenu(); if (window.exportWeekPng) exportWeekPng(); }]

@@ -66,4 +66,4 @@ if (API) {
   if (/apiBase:\s*''/.test(c)) { writeFileSync(cp, c.replace(/apiBase:\s*''/, `apiBase:'${API}'`)); console.log('apiBase 已写入 www/js/config.js：' + API); }
   else console.warn('⚠️ js/config.js 里的 apiBase 不是空的，没有覆盖。');
 }
-console.log(`www/ 已生成（库和 ${nFont} 个字体切片已换成本地文件）。${process.env.MOCHI_API_BASE ? '' : '没设 MOCHI_API_BASE：App 里的 AI / 同步会连不上后端。'}`);
+console.log(`www/ 已生成（库和 ${nFont} 个字体切片已换成本地文件）。`);

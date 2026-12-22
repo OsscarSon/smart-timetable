@@ -1,6 +1,6 @@
 // Service Worker：让网页版能离线打开，并负责通知点击。
 // 策略：本站文件 = 先给缓存、后台更新（下次打开就是新版）；CDN 脚本 / 字体 = 缓存优先；/api/ 一律走网络，绝不缓存。
-const VER = 'mochi-v10-0-0';
+const VER = 'mochi-v10-1-0';
 const SHELL = [
   './',
   'index.html',
@@ -29,6 +29,13 @@ self.addEventListener('fetch', e => {
   if (!same && !cdn) return;
   if (cdn) {   // 缓存优先
     e.respondWith(caches.open(VER).then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone()); return res; }))));
+    return;
+  }
+  if (r.mode === 'navigate' || u.pathname.endsWith('/index.html') || u.pathname === '/') {   // HTML 优先走网络，防止新旧版本 JS/HTML 错配；离线再退回缓存
+    e.respondWith(caches.open(VER).then(c =>
+      fetch(r).then(res => { if (res && res.ok) c.put(r, res.clone()); return res; })
+        .catch(() => c.match(r, { ignoreSearch: true }).then(hit => hit || c.match('index.html')))
+    ));
     return;
   }
   e.respondWith(caches.open(VER).then(c => c.match(r, { ignoreSearch: true }).then(hit => {

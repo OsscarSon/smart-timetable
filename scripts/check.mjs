@@ -7,7 +7,7 @@ const fail = m => { console.error('✗ ' + m); bad++; };
 
 const files = [
   ...readdirSync('js').map(f => 'js/' + f),
-  ...readdirSync('api').map(f => 'api/' + f),
+  ...(existsSync('api') ? readdirSync('api').map(f => 'api/' + f) : []),
   ...(existsSync('dist') ? readdirSync('dist').map(f => 'dist/' + f) : []),
   'sw.js'
 ].filter(f => f.endsWith('.js'));

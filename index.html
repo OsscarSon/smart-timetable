@@ -113,7 +113,7 @@
       <label class="tp"><input type="checkbox" id="hwk"><div class="n">隐藏周末<small>课表只显示周一到周五</small></div></label>
       <label class="tp"><input type="checkbox" id="h24"><div class="n">24 小时制<small>关闭后显示 8am / 2pm</small></div></label>
       <div class="mv"><select id="sh0" class="sel" aria-label="常用时间开始"></select><select id="sh1" class="sel" aria-label="常用时间结束"></select></div>
-      <div class="msg">课表始终显示完整的 00:00–24:00 并可上下滚动。这里选的是「常用时间」：默认滚动位置、图片导出范围以及 AI 自动排程时段。</div>
+      <div class="msg">课表始终显示完整的 00:00–24:00 并可上下滚动。这里选的是「常用时间」：默认滚动位置与图片导出范围。</div>
 
       <h3 class="hs">👀 视图</h3>
       <label class="tp"><div class="n">视图密度<small>周视图每小时的高度、日视图卡片的松紧</small></div><select id="vdens" class="sel"><option value="compact">紧凑</option><option value="std">标准</option><option value="roomy">宽松</option></select></label>
@@ -213,7 +213,6 @@
 <div class="fabm" id="fabm" hidden>
   <button id="fm0"><i>✍️</i>手动添加</button>
   <button id="fm3"><i>🏫</i>添加固定课程</button>
-  <button id="fm1"><i>✨</i>一句话 AI</button>
   <button id="fm2"><i>📷</i>拍照导入课表</button>
 </div>
 
@@ -314,29 +313,19 @@
   <div class="acts"><button id="wzk">跳过</button><button id="wzp">上一步</button><button class="ok" id="wzn">下一步</button></div>
 </div></div>
 
-<!-- AI 助手：一句话 / 拍照课表 / 整周重排 -->
+<!-- 拍照导入课表（本机离线 OCR） -->
 <div class="mask" id="mask6"><div class="dlg aid" onclick="event.stopPropagation()">
-  <h2>✨ AI 助手</h2>
-  <div class="seg wide" id="aitabs" role="tablist"><button data-t="quick" class="on" role="tab">一句话</button><button data-t="photo" role="tab">拍照课表</button><button data-t="plan" role="tab">整周重排</button></div>
-  <div class="aip" data-p="quick">
-    <textarea id="aiq" rows="3" maxlength="300" placeholder="说一句话就行，例如：下周三下午三点半数学补习，每周重复 / 周五前提交报告"></textarea>
-    <div class="row wrap"><button class="chip" id="aimlang" type="button"></button><button class="chip" id="aimic">🎤 语音</button></div>
-  </div>
-  <div class="aip" data-p="photo" hidden>
-    <div class="msg">拍一张课表或选一张截图，我来识别每一节课。识别结果会先给你核对，确认后才会写入。</div>
-    <div class="row wrap" id="aieng" role="group" aria-label="识别方式"><button class="chip on" type="button" data-e="cloud" aria-pressed="true">☁️ 云端 AI（更准）</button><button class="chip" type="button" data-e="ocr" aria-pressed="false">🔤 本机 OCR（免费 · 图片不上传）</button></div>
-    <div class="row wrap" id="aiocrl" hidden role="group" aria-label="课表上的文字"><span class="msg">课表上的文字：</span><button class="chip on" type="button" data-l="latin" aria-pressed="true">English / Bahasa</button><button class="chip" type="button" data-l="zh" aria-pressed="false">中文 + English</button></div>
+  <h2>📷 拍照导入课表（本机离线识别）</h2>
+  <div class="aip" data-p="photo">
+    <div class="msg">本机 OCR 免费识别，图片仅在当前设备处理、不会上传。识别结果可逐项核对和修改，确认后才会写入。</div>
+    <div class="row wrap" id="aiocrl" role="group" aria-label="课表上的文字"><span class="msg">课表上的文字：</span><button class="chip on" type="button" data-l="latin" aria-pressed="true">English / Bahasa</button><button class="chip" type="button" data-l="zh" aria-pressed="false">中文 + English</button></div>
     <div class="msg" id="aiengnote"></div>
     <label class="chip as pt">📷 拍照 / 选择课表图片<input type="file" id="aiimg" accept="image/*" hidden></label>
-  </div>
-  <div class="aip" data-p="plan" hidden>
-    <textarea id="aipl" rows="4" maxlength="400" placeholder="这周有什么特别安排？一行一条，例如：&#10;周六下午三点和朋友打球&#10;周日早上有跑步比赛"></textarea>
-    <div class="msg">我会把它们放进对应时间，把冲突的旧安排挪到空档，并按你的作息重排整周。</div>
   </div>
   <div class="msg" id="aimsg"></div>
   <div class="tl" id="ail"></div>
   <label class="tp" id="airw" hidden><input type="checkbox" id="airep"><div class="n">先清空现有的固定课表<small>勾选 = 用识别结果替换；不勾 = 追加</small></div></label>
-  <div class="acts"><button id="aix">关闭</button><button class="ok" id="aigo">解析</button><button class="ok" id="aiok" hidden>加入</button></div>
+  <div class="acts"><button id="aix">关闭</button><button class="ok" id="aiok" hidden>加入</button></div>
 </div></div>
 
 <!-- 搜索 -->
