@@ -39,11 +39,13 @@
 
   function syncBtn(inp){
     var b=inp._tpBtn;if(!b)return;
-    b.textContent=formatTimeVal(inp.value);
+    var txt=formatTimeVal(inp.value);
+    if(b.textContent!==txt)b.textContent=txt;
     b.classList.toggle('empty',!inp.value);
-    b.disabled=!!inp.disabled;
+    var dis=!!inp.disabled;
+    if(b.disabled!==dis)b.disabled=dis;
     var lb=inp.getAttribute('aria-label');
-    if(lb)b.setAttribute('aria-label',lb+': '+b.textContent)}
+    if(lb){var nextLb=lb+': '+txt;if(b.getAttribute('aria-label')!==nextLb)b.setAttribute('aria-label',nextLb)}}
 
   // 弹窗单例
   var tpMask=null,tpState={inp:null,h:9,m:0,allowClear:false};
@@ -181,11 +183,15 @@
   var ddur=document.getElementById('ddur');
   if(ddur)ddur.addEventListener('click',function(){setTimeout(refreshTimePickers,0)});
 
-  // 监听会动态生成 <input type="time"> 的 3 个容器
+  // 监听会动态生成 <input type="time"> 的 3 个容器（仅在存在未增强输入框时执行，且断开观察避免自触发死循环）
   if(window.MutationObserver){
     ['perl','rml','ail'].forEach(function(id){
       var box=document.getElementById(id);if(!box)return;
-      new MutationObserver(function(){refreshTimePickers(box)}).observe(box,{childList:true,subtree:true})})}
+      var obs=new MutationObserver(function(){
+        if(!box.querySelector('input[type="time"]:not(.tp-native)'))return;
+        obs.disconnect();
+        try{refreshTimePickers(box)}finally{obs.observe(box,{childList:true,subtree:true})}});
+      obs.observe(box,{childList:true,subtree:true})})}
 
   refreshTimePickers();
 })();
