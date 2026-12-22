@@ -8,7 +8,7 @@ OR=['','1st','2nd','3rd','4th','5th'];
 function P2(re,en,ms){P.push([re,en,ms])}
 // ---- 星期 / 日期 ----
 for(var i=0;i<7;i++){L("周"+CH[i],WD[1][i],WD[2][i]);E(CH[i],WD[1][i],WD[2][i])}
-E("@vday","Day","Hari");E("@vweek","Week","Minggu");
+E("@vday","Day","Hari");E("@vweek","Week","Minggu");E("@vmonth","Month","Bulan");
 P2(/(\d+)月(\d+)日 · 星期([一二三四五六日])(（今天）)?/g,function(m,mo,d,c,t){return WL[1][CH.indexOf(c)]+', '+d+' '+MO[1][mo-1]+(t?' (today)':'')},function(m,mo,d,c,t){return WL[2][CH.indexOf(c)]+', '+d+' '+MO[2][mo-1]+(t?' (hari ini)':'')});
 P2(/每月第 (\d) 个周([一二三四五六日])/g,function(m,n,c){return 'Monthly, '+OR[n]+' '+WD[1][CH.indexOf(c)]},function(m,n,c){return 'Bulanan, '+WD[2][CH.indexOf(c)]+' ke-'+n});
 P2(/每月最后一个周([一二三四五六日])/g,function(m,c){return 'Monthly, last '+WD[1][CH.indexOf(c)]},function(m,c){return 'Bulanan, '+WD[2][CH.indexOf(c)]+' terakhir'});

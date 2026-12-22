@@ -1,6 +1,6 @@
 // Service Worker：让网页版能离线打开，并负责通知点击。
 // 策略：本站文件 = 先给缓存、后台更新（下次打开就是新版）；CDN 脚本 / 字体 = 缓存优先；/api/ 一律走网络，绝不缓存。
-const VER = 'mochi-v10-1-0';
+const VER = 'mochi-v10-1-1';
 const SHELL = [
   './',
   'index.html',

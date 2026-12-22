@@ -8,15 +8,15 @@
     h: ['Mochi 时间表', 'Mochi Timetable', 'Jadual Mochi'],
     ver: ['版本', 'Version', 'Versi'],
     intro: [
-      '简洁高效的个人课表、任务与日程工具。支持日 / 周 / 月视图、固定课表、重复活动、AI 辅助排程与图片导出。',
-      'A clean timetable, task and schedule app with day / week / month views, recurring events, AI assistance and PNG export.',
-      'Aplikasi jadual, tugasan dan perancangan masa yang ringkas dengan paparan hari / minggu / bulan, acara berulang, bantuan AI dan eksport PNG.'
+      '简洁高效的个人课表、任务与日程工具。支持日 / 周 / 月视图、固定课表、重复活动、本机离线拍照导入与图片导出。',
+      'A clean timetable, task and schedule app with day / week / month views, recurring events, offline OCR photo import and PNG export.',
+      'Aplikasi jadual, tugasan dan perancangan masa yang ringkas dengan paparan hari / minggu / bulan, acara berulang, import foto OCR luar talian dan eksport PNG.'
     ],
     privTitle: ['隐私与离线', 'Privacy & offline', 'Privasi & luar talian'],
     priv: [
-      '所有课表与任务默认只保存在你的设备上，无需登录即可离线使用。仅在你主动开启账号与同步或使用云端 AI 时，相关数据才会发送到云端。',
-      'Your schedule and tasks stay on your device by default and work offline without an account. Data is only sent online when you sign in to sync or use cloud AI.',
-      'Jadual dan tugasan disimpan pada peranti secara lalai dan berfungsi luar talian tanpa akaun. Data hanya dihantar apabila anda log masuk untuk segerak atau guna AI awan.'
+      '所有课表与任务默认只保存在你的设备上，无需登录即可离线使用。仅在你主动开启账号与同步时，相关数据才会发送到云端。',
+      'Your schedule and tasks stay on your device by default and work offline without an account. Data is only sent online when you sign in to sync.',
+      'Jadual dan tugasan disimpan pada peranti secara lalai dan berfungsi luar talian tanpa akaun. Data hanya dihantar apabila anda log masuk untuk segerak.'
     ],
     src: ['GitHub 源码', 'Source on GitHub', 'Kod sumber di GitHub'],
     close: ['关闭', 'Close', 'Tutup']

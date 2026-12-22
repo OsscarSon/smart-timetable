@@ -98,12 +98,12 @@ window.showSwitchBanner=function(title,body,kind){
   content.className='sw-banner-c';
   var tEl=document.createElement('div');
   tEl.className='sw-banner-t';
-  tEl.textContent=title||'';
+  tEl.textContent=window.tr?window.tr(title||''):(title||'');
   content.appendChild(tEl);
   if(body){
     var bEl=document.createElement('div');
     bEl.className='sw-banner-b';
-    bEl.textContent=body;
+    bEl.textContent=window.tr?window.tr(body):body;
     content.appendChild(bEl);
   }
   var closeBtn=document.createElement('button');
@@ -146,11 +146,12 @@ function ntState(){
 function notify(t,b){
   if(window.IS_NATIVE)return;                // 手机 App 里由 native.js 用系统通知处理
   if(!('Notification' in window)||Notification.permission!=='granted')return;
+  var tt=window.tr?window.tr(t):t,bb=window.tr?window.tr(b):b;
   var sndMode=(typeof SET!=='undefined'&&SET.snd)||'sound';
-  var o={body:b,tag:t+b,icon:'icons/icon-192.png',badge:'icons/icon-192.png'};
+  var o={body:bb,tag:tt+bb,icon:'icons/icon-192.png',badge:'icons/icon-192.png'};
   if(sndMode==='quiet')o.silent=true;else o.vibrate=sndMode==='vib'?[250,120,250]:[120,60,120];
-  if(swReg&&swReg.showNotification)swReg.showNotification(t,o);
-  else{try{new Notification(t,o)}catch(e){}}
+  if(swReg&&swReg.showNotification)swReg.showNotification(tt,o);
+  else{try{new Notification(tt,o)}catch(e){}}
 }
 
 if(ntb)ntb.onclick=function(){

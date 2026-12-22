@@ -30,7 +30,12 @@ function isoOf(dn){var x=dnDate(dn);return x.y+'-'+pad2(x.m)+'-'+pad2(x.d)}
 function dnFromIso(s){var p=String(s||'').split('-');if(p.length<3||!+p[0])return null;return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/MS)}
 var todayDn=dayNum(d),todayIdx=(d.getDay()+6)%7;
 var _todayEl=document.getElementById('today');
-if(_todayEl)_todayEl.textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wk[d.getDay()];
+if(_todayEl){
+  var _L=window.LANG||'zh';
+  if(_L==='en')_todayEl.textContent=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate();
+  else if(_L==='ms')_todayEl.textContent=['Aha','Isn','Sel','Rab','Kha','Jum','Sab'][d.getDay()]+', '+d.getDate()+' '+['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogs','Sep','Okt','Nov','Dis'][d.getMonth()];
+  else _todayEl.textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wk[d.getDay()];
+}
 
 // ---- 全局非阻塞 Toast 提示 ----
 var _toastT=null;
@@ -38,7 +43,7 @@ function showToast(msg,ms){
   var t=document.getElementById('app-toast');
   if(!t)return;
   clearTimeout(_toastT);
-  t.textContent=msg;
+  t.textContent=window.tr?window.tr(msg):msg;
   t.hidden=false;
   t.classList.add('show');
   _toastT=setTimeout(function(){t.classList.remove('show');t.hidden=true},ms||2800)}
@@ -75,11 +80,11 @@ function askConfirm(msg,opts){
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_cfmResolve)_cfmClose(false)});
     _cfmEl=m}
   if(_cfmResolve)_cfmClose(false);
-  _cfmEl.querySelector('.cfm-t').textContent=opts.title||defTitle;
-  _cfmEl.querySelector('.cfm-msg').textContent=String(msg||'');
+  _cfmEl.querySelector('.cfm-t').textContent=window.tr?window.tr(opts.title||defTitle):(opts.title||defTitle);
+  _cfmEl.querySelector('.cfm-msg').textContent=window.tr?window.tr(String(msg||'')):String(msg||'');
   var bNo2=_cfmEl.querySelector('.cfm-no'),bOk2=_cfmEl.querySelector('.cfm-ok');
-  bNo2.textContent=opts.cancelText||defCancel;
-  bOk2.textContent=opts.okText||defOk;
+  bNo2.textContent=window.tr?window.tr(opts.cancelText||defCancel):(opts.cancelText||defCancel);
+  bOk2.textContent=window.tr?window.tr(opts.okText||defOk):(opts.okText||defOk);
   bOk2.classList.toggle('dng',!!opts.danger);
   _cfmEl.classList.add('show');
   setTimeout(function(){try{(opts.danger?bNo2:bOk2).focus()}catch(e){}},30);

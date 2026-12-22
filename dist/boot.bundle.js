@@ -30,7 +30,7 @@
 // 版本号的唯一来源。菜单底部、常见问题、评分统计都读 window.MOCHI_VERSION，不要在别处再写死版本号。
 // 发新版时要同步三处：这里、package.json 的 version、sw.js 的 VER（mochi-v9-0-0）；`npm run check` 会检查它们是否一致。
 // 打包 Android 时还要手动改 android/app/build.gradle 的 versionName / versionCode（Capacitor 不会读 package.json）。
-window.MOCHI_VERSION = '10.1.0';
+window.MOCHI_VERSION = '10.1.1';
 // 作者 Instagram：菜单底部（menu.js）和常见问题页底部都用这个函数生成链接，要改链接只改这里。
 window.MOCHI_IG = 'https://www.instagram.com/stz_0506/';
 window.mochiCreatorLink = function () {
@@ -403,7 +403,7 @@ OR=['','1st','2nd','3rd','4th','5th'];
 function P2(re,en,ms){P.push([re,en,ms])}
 // ---- 星期 / 日期 ----
 for(var i=0;i<7;i++){L("周"+CH[i],WD[1][i],WD[2][i]);E(CH[i],WD[1][i],WD[2][i])}
-E("@vday","Day","Hari");E("@vweek","Week","Minggu");
+E("@vday","Day","Hari");E("@vweek","Week","Minggu");E("@vmonth","Month","Bulan");
 P2(/(\d+)月(\d+)日 · 星期([一二三四五六日])(（今天）)?/g,function(m,mo,d,c,t){return WL[1][CH.indexOf(c)]+', '+d+' '+MO[1][mo-1]+(t?' (today)':'')},function(m,mo,d,c,t){return WL[2][CH.indexOf(c)]+', '+d+' '+MO[2][mo-1]+(t?' (hari ini)':'')});
 P2(/每月第 (\d) 个周([一二三四五六日])/g,function(m,n,c){return 'Monthly, '+OR[n]+' '+WD[1][CH.indexOf(c)]},function(m,n,c){return 'Bulanan, '+WD[2][CH.indexOf(c)]+' ke-'+n});
 P2(/每月最后一个周([一二三四五六日])/g,function(m,c){return 'Monthly, last '+WD[1][CH.indexOf(c)]},function(m,c){return 'Bulanan, '+WD[2][CH.indexOf(c)]+' terakhir'});
@@ -652,6 +652,336 @@ L("课表始终显示完整的 00:00–24:00 并可上下滚动。这里选的�
 L("常用时间开始","Usual hours start","Waktu biasa mula");
 L("常用时间结束","Usual hours end","Waktu biasa tamat");
 L("个事件的时间无效，已跳过"," events have an invalid time and were skipped"," acara mempunyai masa tidak sah dan dilangkau");
+
+// ===== v10.1.1 补全：向导 / 课表 / 月视图 / 任务 / 统计 / 提醒与切换音 / 离线 OCR / 设置 / 同步 =====
+var P=(window.I18N_P=window.I18N_P||[]);
+function P2(re,en,ms){P.push([re,en,ms])}
+
+// —— 3 步极简向导 ——
+L("欢迎来到 Mochi","Welcome to Mochi","Selamat datang ke Mochi");
+L("日历习惯","Calendar habits","Tetapan kalendar");
+L("挑个样子","Pick a look","Pilih gaya");
+L("简洁好用的个人课表、任务与日程工具，数据默认保存在你的设备上。","A clean timetable, task and schedule tool. Your data stays on your device by default.","Alat jadual, tugasan dan rancangan masa yang ringkas. Data disimpan pada peranti anda secara lalai.");
+L("选择语言","Choose language","Pilih bahasa");
+L("之后可以随时在菜单或设置里更改。","You can change this anytime in the menu or Settings.","Anda boleh tukar bila-bila masa dalam menu atau Tetapan.");
+L("不轮换","No rotation","Tiada kitaran");
+L("每 2 周轮换","Every 2 weeks","Setiap 2 minggu");
+L("每 3 周轮换","Every 3 weeks","Setiap 3 minggu");
+L("每 4 周轮换","Every 4 weeks","Setiap 4 minggu");
+L("课表轮换","Timetable rotation","Kitaran jadual");
+L("挑个喜欢的主题和强调色，之后随时能在设置里改。","Pick a theme and accent colour — you can change them anytime in Settings.","Pilih tema dan warna aksen — boleh diubah bila-bila masa dalam Tetapan.");
+L("开始使用","Get started","Mula guna");
+L("下一步","Next","Seterusnya");
+L("跳过","Skip","Langkau");
+
+// —— 课表 / 视图 / 日编辑 / 月视图 ——
+L("🖼️ 导出本周课表图片","🖼️ Export week as image","🖼️ Eksport minggu sebagai imej");
+L("添加固定课程","Add fixed class","Tambah kelas tetap");
+L("日期","Date","Tarikh");
+L("全天事件","All-day event","Acara sepanjang hari");
+L("全天","All day","Sepanjang hari");
+L("挂在当天顶部，不占用具体时段","Shown at the top of the day without blocking a time slot","Dipaparkan di atas hari tanpa menyekat slot masa");
+L("快捷时长（可选）","Quick durations (optional)","Tempoh pantas (pilihan)");
+L("地点","Location","Lokasi");
+L("链接","Link","Pautan");
+L("备注","Notes","Nota");
+L("做什么？例如：小组周会 / 数学复习","What is it? e.g. Team sync / Maths review","Apa aktiviti? cth. Mesyuarat / Ulang kaji");
+L("可选，如：A101 / 会议室 / 诊所","Optional, e.g. A101 / Meeting room","Pilihan, cth. A101 / Bilik mesyuarat");
+L("可选，如 https://…","Optional, e.g. https://…","Pilihan, cth. https://…");
+L("可选备注","Optional notes","Nota pilihan");
+L("课程或班次名称，如：高等数学 / 早班","Class or shift name, e.g. Calculus / Morning shift","Nama kelas atau syif, cth. Kalkulus / Syif pagi");
+L("早上好 ☀️","Good morning ☀️","Selamat pagi ☀️");
+L("中午好 ☀️","Good afternoon ☀️","Selamat tengah hari ☀️");
+L("今天没有定时安排 ☕","No timed events today ☕","Tiada acara bermasa hari ini ☕");
+L("今天没有具体时段的安排 ☕","No timed events today ☕","Tiada acara bermasa hari ini ☕");
+L("这天还没有安排 ☕","Nothing scheduled this day ☕","Tiada jadual hari ini ☕");
+L("还没有安排，点右上或 ＋ 开始添加","Nothing yet — tap ＋ to add something","Belum ada — ketik ＋ untuk tambah");
+L("📝 近期任务","📝 Upcoming tasks","📝 Tugasan akan datang");
+L("没有截止日期","No due date","Tiada tarikh akhir");
+L("折叠周末列","Collapse weekends","Lipat hujung minggu");
+L("展开周末列","Expand weekends","Kembang hujung minggu");
+L("展开周末","Expand weekends","Kembang hujung minggu");
+L("休","Off","Cuti");
+L("本周","This week","Minggu ini");
+L("上周","Last week","Minggu lepas");
+L("下周","Next week","Minggu depan");
+L("‹ 上周","‹ Prev week","‹ Minggu lepas");
+L("下周 ›","Next week ›","Minggu depan ›");
+L("删除系列","Delete series","Padam siri");
+L("追加复制","Append copy","Salin tambahan");
+L("已复制到下周","Copied to next week","Disalin ke minggu depan");
+L("本周还没有手动安排可以复制","No manual events this week to copy","Tiada acara manual minggu ini untuk disalin");
+L("本周没有手动安排","No manual events this week","Tiada acara manual minggu ini");
+L("清空本周","Clear this week","Kosongkan minggu ini");
+L("已清空本周手动安排","Cleared this week’s manual events","Acara manual minggu ini dikosongkan");
+L("已保存并跳转至","Saved & jumped to ","Disimpan & lompat ke ");
+L("已移至 周","Moved to ","Dipindah ke ");
+L("已移至","Moved to ","Dipindah ke ");
+L("已调整至","Resized to ","Diubah ke ");
+L("」时间重叠，仍可保存","” — you can still save","” — masih boleh disimpan");
+L("⚠️ 与「","⚠️ Overlaps “","⚠️ Bertindih dengan “");
+L("撤销","Undo","Buat asal");
+L("减 1 分钟","Minus 1 minute","Tolak 1 minit");
+L("加 1 分钟","Plus 1 minute","Tambah 1 minit");
+L("清除","Clear","Kosongkan");
+L("确定","OK","OK");
+L("请确认","Please confirm","Sila sahkan");
+L("次日","next day ","hari berikutnya ");
+L("继续","Continue","Teruskan");
+L("编辑","Edit","Edit");
+L("稍后","Later","Kemudian");
+
+// —— 任务与统计 ——
+L("任务","Tasks","Tugasan");
+L("📝 任务与作业","📝 Tasks & homework","📝 Tugasan & kerja rumah");
+L("任务与作业","Tasks & homework","Tugasan & kerja rumah");
+L("＋ 新任务","＋ New task","＋ Tugasan baharu");
+L("新任务","New task","Tugasan baharu");
+L("修改任务","Edit task","Edit tugasan");
+L("删除这条任务？","Delete this task?","Padam tugasan ini?");
+L("全部类别","All categories","Semua kategori");
+L("没有符合条件的任务～","No matching tasks","Tiada tugasan sepadan");
+L("还没有任务，点上面的“＋ 新任务”记一条吧","No tasks yet — tap “＋ New task” above to add one","Belum ada tugasan — ketik “＋ Tugasan baharu” di atas");
+L("🔍 搜索标题、分类、备注","🔍 Search title, category, notes","🔍 Cari tajuk, kategori, nota");
+L("做什么？例如：提交周报 / 习题册 P23","What to do? e.g. Submit weekly report","Apa yang perlu dibuat? cth. Hantar laporan");
+L("分类或科目（可选）","Category or subject (optional)","Kategori atau subjek (pilihan)");
+L("📝 任务完成情况","📝 Task completion","📝 Kemajuan tugasan");
+L("🗓️ 每天安排时长（小时）","🗓️ Scheduled hours per day","🗓️ Jam dijadualkan sehari");
+L("还没有任务记录。","No tasks yet. ","Belum ada tugasan. ");
+L("Chart.js 没加载到，图表暂时显示不了。","Chart.js didn’t load; charts are temporarily unavailable.","Chart.js tidak dimuatkan; carta sementara tidak tersedia.");
+L("（含固定课程和重复活动，不含全天事件）。"," (includes fixed classes & repeats; excludes all-day events)."," (termasuk kelas tetap & ulangan; tidak termasuk acara sepanjang hari).");
+L("统计范围为","Showing ","Julat: ");
+L("· 昨天"," · yesterday"," · semalam");
+
+// —— 设置与导航 ——
+L("‹ 返回设置","‹ Settings","‹ Tetapan");
+L("调整外观、课表、提醒与备份。","Customise appearance, timetables, reminders and backups.","Sesuaikan rupa, jadual, peringatan dan sandaran.");
+L("视图密度","View density","Ketumpatan paparan");
+L("周视图每小时的高度、日视图卡片的松紧","Hour height in week view and card spacing in day view","Ketinggian jam dalam paparan minggu dan jarak kad");
+L("紧凑","Compact","Padat");
+L("标准","Standard","Standard");
+L("宽松","Roomy","Lega");
+L("周视图时间吸附","Week view snap","Lekat masa paparan minggu");
+L("点空白处新增或拖拽时对齐到几分钟","Rounding interval when tapping or dragging","Sela pembundaran semasa mengetik atau menyeret");
+L("周视图里把周六、周日收窄","Narrow Saturday and Sunday columns in week view","Sempitkan lajur Sabtu dan Ahad");
+L("列表里显示教室","Show room in list","Papar bilik dalam senarai");
+L("列表里显示老师","Show teacher in list","Papar guru dalam senarai");
+L("当前课表：","Current timetable: ","Jadual semasa: ");
+L("。每个课表的安排、固定课、重复活动、任务都是分开的。",". Events, fixed classes, repeats and tasks are separate for each timetable.",". Acara, kelas tetap, ulangan dan tugasan adalah berasingan bagi setiap jadual.");
+L("每周重复；用于固定课程、班次或例会。","Repeats weekly — great for classes, shifts or regular meetings.","Berulang setiap minggu — sesuai untuk kelas, syif atau mesyuarat.");
+L("轮换只影响固定课程。重复活动按各自的起始日期计算。","Rotation only affects fixed classes. Repeating events follow their own start dates.","Kitaran hanya menjejaskan kelas tetap. Acara berulang mengikut tarikh mula sendiri.");
+L("课表始终显示完整的 00:00–24:00 并可上下滚动。这里选的是「常用时间」：默认滚动位置与图片导出范围。","The grid always shows the full 00:00–24:00 and scrolls vertically. “Usual hours” sets the default scroll position and PNG export range.","Grid sentiasa memaparkan 00:00–24:00 dan boleh digulung. “Waktu biasa” menetapkan posisi gulungan lalai dan julat eksport PNG.");
+L("常用时间已更新：","Usual hours updated: ","Waktu biasa dikemas kini: ");
+L("常用时间 从","Usual hours from","Waktu biasa dari");
+L("」及里面所有安排、课程、任务？不能恢复。（想保留请用“归档”）","” and all its events, classes and tasks? This cannot be undone. (Use Archive to keep it.)","” dan semua acara, kelas serta tugasannya? Tidak boleh dibuat asal.");
+L("快捷工具","Quick tools","Alat pantas");
+L("数据与关于","Data & about","Data & tentang");
+L("语言","Language","Bahasa");
+L("语言设置仅保存在当前设备。","Language preference is stored on this device only.","Pilihan bahasa hanya disimpan pada peranti ini.");
+L("关闭提醒","Dismiss alert","Tutup makluman");
+
+// —— 通知、提醒与切换提示音 ——
+L("🔔 提醒时间","🔔 Timing","🔔 Masa peringatan");
+L("课前 / 活动前提醒","Before start","Sebelum bermula");
+L("上课、活动开始前多久提醒","How early to alert before a class or event","Berapa awal untuk memberi peringatan sebelum bermula");
+L("活动结束 / 切换提醒与提示音","End / switch alerts & sound","Makluman tamat / tukar aktiviti & bunyi");
+L("当前活动时间到、或需要切换到下一个活动时弹出提醒并播放提示音","Alert with a chime when an activity ends or it’s time to switch to the next one","Beri amaran dengan bunyi apabila aktiviti tamat atau masa untuk bertukar");
+L("切换提示音","Transition tone","Nada peralihan");
+L("网页打开时播放；静音模式下不会发声","Plays while the page is open; silent when muted","Dimainkan semasa halaman dibuka; senyap jika mod bisu");
+L("清脆三连音（推荐）","Bright chime (recommended)","Loceng ceria (disyorkan)");
+L("柔和铃声","Soft bell","Loceng lembut");
+L("简短提示音","Short beep","Bip ringkas");
+L("🔊 试听切换提示音","🔊 Preview tone","🔊 Uji nada");
+L("任务截止提醒","Task deadline alerts","Peringatan tarikh akhir tugasan");
+L("任务截止当天提醒一次","Remind once on the due date","Ingat sekali pada tarikh akhir");
+L("截止当天几点提醒","Alert time on due date","Masa peringatan pada tarikh akhir");
+L("截止前一晚 20:00 也提醒","Also remind the night before at 20:00","Juga ingat malam sebelumnya jam 20:00");
+L("声音 / 振动","Sound / vibration","Bunyi / getaran");
+L("手机 App：改了之后新排的提醒生效；网页版由浏览器决定","Phone app: applies to newly scheduled alerts; web follows browser settings","App telefon: digunakan pada makluman baharu; web mengikut tetapan pelayar");
+L("声音 + 振动","Sound + vibrate","Bunyi + getar");
+L("仅振动","Vibrate only","Getar sahaja");
+L("静音（只在通知栏显示）","Silent (banner only)","Senyap (pemberitahuan sahaja)");
+L("发一条测试通知","Send test notification","Hantar pemberitahuan ujian");
+L("网页版：页面开着时会弹出顶部提醒并播放提示音。装成手机 App 后会用系统闹钟，App 关掉也会响。","Web: shows a top banner and plays sound while open. In the phone app, system alarms fire even when closed.","Web: memaparkan sepanduk atas dan memainkan bunyi semasa dibuka. Dalam app telefon, penggera sistem berbunyi walaupun ditutup.");
+L("⏰ 检查「精确闹钟」权限","⏰ Check exact alarm permission","⏰ Semak kebenaran penggera tepat");
+L("手机收不到准时提醒？看这里","Not getting alerts on time?","Tidak menerima makluman tepat masa?");
+L("允许通知","Allow notifications","Benarkan pemberitahuan");
+L("：系统设置 → 应用 → Mochi → 通知，全部打开。",": System Settings → Apps → Mochi → Notifications (turn all on).",": Tetapan → Aplikasi → Mochi → Pemberitahuan (hidupkan semua).");
+L("精确闹钟","Exact alarms","Penggera tepat");
+L("（Android 12 及以上）：系统设置 → 应用 → Mochi → 「闹钟和提醒」，打开。"," (Android 12+): System Settings → Apps → Mochi → Alarms & reminders (allow)."," (Android 12+): Tetapan → Aplikasi → Mochi → Penggera & peringatan.");
+L("电池优化","Battery optimisation","Pengoptimuman bateri");
+L("：系统设置 → 电池 → Mochi → 选“不受限制”或“允许后台活动”。",": System Settings → Battery → Mochi → Unrestricted / allow background.",": Tetapan → Bateri → Mochi → Tanpa had / benarkan latar belakang.");
+L("设置完成后重新打开一次 Mochi，提醒会重新排好。","Re-open Mochi after changing settings so reminders reschedule.","Buka semula Mochi selepas ubah tetapan untuk menjadual semula peringatan.");
+L("不提醒","Off","Tutup");
+L("5 分钟前","5 min before","5 min sebelum");
+L("10 分钟前","10 min before","10 min sebelum");
+L("15 分钟前","15 min before","15 min sebelum");
+L("30 分钟前","30 min before","30 min sebelum");
+L("1 小时前","1 hour before","1 jam sebelum");
+L("🔔 通知已开启","🔔 Notifications enabled","🔔 Pemberitahuan diaktifkan");
+L("🔕 通知被浏览器禁用","🔕 Blocked by browser","🔕 Disekat oleh pelayar");
+L("通知被禁用了：请在浏览器地址栏左边的站点设置里改成“允许”。","Notifications are blocked — allow them in your browser site settings.","Pemberitahuan disekat — benarkan dalam tetapan laman pelayar.");
+L("这个浏览器不支持系统通知，但页面打开时仍会显示顶部提醒并播放提示音。装成手机 App 后会用系统通知。","Browser notifications aren’t supported, but top banners & chimes still work while open.","Pemberitahuan pelayar tidak disokong, tetapi sepanduk atas & bunyi tetap berfungsi.");
+L("🔔 时间到了！切换下一个活动","🔔 Time’s up — switch to next activity","🔔 Masa tamat — tukar ke aktiviti seterusnya");
+L("「高等数学」已结束 → 现在开始「小组讨论」（试听示例）","“Calculus” ended → Starting “Team discussion” (preview)","“Kalkulus” tamat → Mula “Perbincangan” (pratonton)");
+L("」已结束 → 现在开始「","” ended → Starting “","” tamat → Mula “");
+L("⏰ 时间到了：「","⏰ Time’s up: “","⏰ Masa tamat: “");
+L("」已结束","” ended","” tamat");
+L("▶️ 活动开始：","▶️ Starting: ","▶️ Bermula: ");
+L("📝 任务今天截止","📝 Task due today","📝 Tugasan tamat hari ini");
+L("📝 任务明天截止","📝 Task due tomorrow","📝 Tugasan tamat esok");
+L("已到点","Time’s up","Masa tamat");
+L("提醒内容","Reminder text","Teks peringatan");
+L("时间","Time","Masa");
+L("今天截止","due today","tamat hari ini");
+L("逾期","overdue","lewat");
+L("📝 任务：","📝 Tasks: ","📝 Tugasan: ");
+L("这是一条测试通知","This is a test notification","Ini ialah pemberitahuan ujian");
+L("提醒（声音 + 振动）","Alerts (Sound + vibrate)","Makluman (Bunyi + getar)");
+L("上课、活动、切换与任务提醒","Class, event, switch and task alerts","Makluman kelas, acara, pertukaran & tugasan");
+L("提醒（仅振动）","Alerts (Vibrate only)","Makluman (Getar sahaja)");
+L("只振动，不响铃","Vibrate without sound","Getar tanpa bunyi");
+L("提醒（静音）","Alerts (Silent)","Makluman (Senyap)");
+L("只在通知栏显示","Banner only","Sepanduk sahaja");
+L("这是一条测试通知（约 3 秒后）","Test notification (in ~3 seconds)","Pemberitahuan ujian (~3 saat lagi)");
+L("已发出，3 秒后看通知栏。没响的话看下面的“收不到准时提醒”。","Scheduled — check your notifications in 3 seconds.","Dijadualkan — semak pemberitahuan dalam 3 saat.");
+L("精确闹钟权限已开启 ✓","Exact alarm permission granted ✓","Kebenaran penggera tepat diberikan ✓");
+L("这台设备不需要单独设置（或系统版本较旧）。","Not needed on this device.","Tidak diperlukan pada peranti ini.");
+L("精确闹钟没开：马上打开系统设置页，请把 Mochi 的“闹钟和提醒”打开。","Exact alarms are off — opening settings so you can allow them.","Penggera tepat mati — membuka tetapan untuk membenarkannya.");
+
+// —— 本机离线 OCR 拍照导入 ——
+L("📷 拍照导入课表（本机离线识别）","📷 Import timetable from photo (offline OCR)","📷 Import jadual dari foto (OCR luar talian)");
+L("本机 OCR 免费识别，图片仅在当前设备处理、不会上传。识别结果可逐项核对和修改，确认后才会写入。","Free on-device OCR — your photo never leaves this device. Review and edit every item before saving.","OCR percuma pada peranti — foto tidak pernah keluar dari peranti. Semak setiap item sebelum simpan.");
+L("本机免费识别，图片不上传","Free offline OCR, stays on device","OCR percuma luar talian");
+L("课表上的文字","Text on timetable","Teks pada jadual");
+L("对“星期在上、时间在左”的网格课表效果最好；首次使用需联网下载一次识别引擎（约 10–15 MB），之后可离线使用。","Works best on grids with days across the top and times on the left. First use downloads ~10–15 MB once, then works offline.","Paling sesuai untuk jadual grid. Guna pertama memuat turun ~10–15 MB sekali, kemudian berfungsi luar talian.");
+L("本机 OCR 模块未加载，请刷新页面或手动添加课程。","Offline OCR module didn’t load. Refresh the page or add classes manually.","Modul OCR tidak dimuatkan. Muat semula halaman atau tambah kelas secara manual.");
+L("下载本机 OCR","Download offline OCR","Muat turun OCR luar talian");
+L("开始下载","Download","Muat turun");
+L("没识别到课程。拍得更正、更清晰些，或手动添加。","No classes found. Try a straighter, clearer photo or add manually.","Tiada kelas ditemui. Cuba foto yang lebih jelas atau tambah secara manual.");
+L("请对照上面的图片逐项核对，可以直接修改；把握较低的已自动取消勾选。","Compare against the photo above and edit as needed; low-confidence items are unchecked.","Bandingkan dengan foto di atas dan edit jika perlu; item keyakinan rendah dinyahpilih.");
+L("识别引擎没能加载（首次使用需要联网下载）。请检查网络，或手动添加。","Couldn’t load the OCR engine (internet is needed once). Check your connection or add manually.","Enjin OCR gagal dimuatkan (perlu internet sekali). Semak rangkaian atau tambah manual.");
+L("。拍得更正、更清晰些，或手动添加。",". Try a straighter, clearer photo or add manually.",". Cuba foto yang lebih jelas atau tambah secara manual.");
+L("节课的名称或时间不对（结束要晚于开始）。请先改好，或取消勾选。"," class(es) have invalid names or times (end must be after start). Fix or uncheck them."," kelas mempunyai nama atau masa tidak sah. Betulkan atau nyahpilih.");
+L("清空并替换","Replace all","Ganti semua");
+L("已取消。","Cancelled.","Dibatalkan.");
+L("正在准备本机 OCR…","Preparing offline OCR…","Menyediakan OCR luar talian…");
+L("正在加载识别引擎…","Loading OCR engine…","Memuatkan enjin OCR…");
+
+// —— 导入 / 导出 / 备份 / 搜索 / 同步 / 科目 / 手机日历 ——
+L("📥 导入日历 (.ics)","📥 Import calendar (.ics)","📥 Import kalendar (.ics)");
+L("📥 导入日历文件","📥 Import calendar file","📥 Import fail kalendar");
+L("导入未来 4 周","Next 4 weeks","4 minggu akan datang");
+L("导入未来 8 周","Next 8 weeks","8 minggu akan datang");
+L("导入未来 16 周","Next 16 weeks","16 minggu akan datang");
+L("导入","Import","Import");
+L("导出（含附件）","Export (with files)","Eksport (dengan fail)");
+L("覆盖导入","Overwrite","Tulis ganti");
+L("普通备份只含文字数据，","Standard backup stores text only — ","Sandaran biasa menyimpan teks sahaja — ");
+L("不含任务 / 课程附件","without task/class attachments","tanpa lampiran tugasan/kelas");
+L("；要连附件一起带走，请用“导出（含附件）”。",". Use “Export (with files)” to include attachments.",". Guna “Eksport (dengan fail)” untuk sertakan lampiran.");
+L("分享 = 把当前课表的固定课程压成一个链接 / 二维码，朋友打开就能导入为新课表。.ics 可导入 Google / Apple 日历（假期会自动排除）。","Share turns your fixed classes into a link / QR code. .ics exports to Google / Apple Calendar (holidays excluded).","Kongsi menukar kelas tetap kepada pautan / kod QR. .ics boleh diimport ke Google / Apple Calendar.");
+L("写入 = 把未来 4 周的课程和活动放进手机的系统日历；再写一次会先删掉上次写入的，不会重复。","Write adds the next 4 weeks to your phone calendar; writing again replaces the previous batch.","Tulis menambah 4 minggu akan datang ke kalendar telefon; menulis semula menggantikan yang lama.");
+L("文件超过 3MB，太大了","File exceeds 3 MB","Fail melebihi 3 MB");
+L("这不是 .ics 日历文件","Not a valid .ics calendar file","Bukan fail kalendar .ics yang sah");
+L("文件里没有事件","No events found in file","Tiada acara dalam fail");
+L("读取文件失败","Failed to read file","Gagal membaca fail");
+L("（无标题）","(Untitled)","(Tanpa tajuk)");
+L("已经有同样的假期","Holiday already exists","Cuti sudah wujud");
+L("全天事项：勾选 = 加为假期","All-day event: check to add as holiday","Acara sepanjang hari: tanda untuk tambah sebagai cuti");
+L("已经有同样的安排，跳过","Already exists — skipped","Sudah wujud — dilangkau");
+L("已经导出","Exported","Dieksport");
+L("已导出图片：","Exported image: ","Imej dieksport: ");
+L("导出图片失败：","Image export failed: ","Gagal eksport imej: ");
+L("链接较长，建议用「系统分享」。","Link is long — try System Share.","Pautan panjang — cuba Kongsi Sistem.");
+L("导入分享课表","Import shared timetable","Import jadual dikongsi");
+L("已导出（不含附件）。请把文件存好，例如传到云盘。","Exported (text only). Keep the file safe.","Dieksport (teks sahaja). Simpan fail dengan selamat.");
+L("附件功能没加载（缺少 Dexie 库），只能导出普通备份。","Attachments unavailable (Dexie missing); text-only backup available.","Lampiran tidak tersedia; sandaran teks sahaja.");
+L("正在打包附件…","Packaging attachments…","Membungkus lampiran…");
+L("搜索课程、地点、活动、任务、提醒","Search classes, locations, events, tasks, reminders","Cari kelas, lokasi, acara, tugasan, peringatan");
+L("输入关键字，例如：数学 / 地点 / 老师 / 备注 / 任务名","Search by keyword, e.g. Maths / location / teacher / notes / task","Cari kata kunci, cth. Matematik / lokasi / guru / nota");
+L("前后 52 周内未找到该重复活动（可能已结束或被跳过）","No occurrence found within ±52 weeks","Tiada acara ditemui dalam ±52 minggu");
+L("只显示前 40 条，请缩小关键字","Showing first 40 results — refine your search","Memaparkan 40 hasil pertama — perhalusi carian");
+L("没找到“","No matches for “","Tiada padanan untuk “");
+L("退出登录。\n\n要同时清除这台设备上的数据吗？（数据仍保存在云端，适合公用电脑）","Sign out.\n\nAlso clear data on this device? (Cloud data remains safe — good for shared devices.)","Log keluar.\n\nPadam data pada peranti ini juga? (Data awan kekal selamat.)");
+L("清除本机","Clear device","Padam peranti");
+L("保留本机","Keep on device","Kekalkan");
+L("发现云端数据","Cloud data found","Data awan ditemui");
+L("云端已经有这个账号的数据了。\n选择要保留的版本：","This account already has data in the cloud.\nChoose which copy to keep:","Akaun ini sudah ada data di awan.\nPilih versi untuk disimpan:");
+L("用云端覆盖本机","Use cloud copy","Guna data awan");
+L("用本机覆盖云端","Use device copy","Guna data peranti");
+L("同步冲突","Sync conflict","Konflik segerak");
+L("用云端版本","Use cloud","Guna awan");
+L("保留本机版本","Keep device","Kekalkan peranti");
+L("固定课程","Fixed classes","Kelas tetap");
+L("课表列表","Timetable list","Senarai jadual");
+L("完成记录","Completion log","Rekod siap");
+L("那一周的安排"," week schedule"," jadual minggu");
+L("某一周的安排","A week’s schedule","Jadual satu minggu");
+L("已同步","Synced","Disegerakkan");
+L("同步改名","Rename classes too","Tukar nama kelas juga");
+L("不改","Keep as is","Kekalkan");
+L("导入手机日历","Import phone calendar","Import kalendar telefon");
+L("正在写入…","Writing…","Menulis…");
+L("把已有的「","Also rename existing “","Tukar nama kelas sedia ada “");
+L("」课程也改成「","” classes to “","” kepada “");
+L("从科目库删除「","Delete “","Padam “");
+L("安装成 App","Install as an app","Pasang sebagai app");
+L("添加到主屏幕，离线也能打开","Add to home screen, works offline","Tambah ke skrin utama, guna luar talian");
+L("关于 Mochi","About Mochi","Tentang Mochi");
+L("版本信息与隐私说明","Version & privacy info","Info versi & privasi");
+L("切换到亮色模式","Switch to light mode","Tukar ke mod cerah");
+L("切换到暗色模式","Switch to dark mode","Tukar ke mod gelap");
+L("当前：暗色","Current: Dark","Semasa: Gelap");
+L("当前：亮色","Current: Light","Semasa: Cerah");
+L("导出本周课表图片","Export week as image","Eksport minggu sebagai imej");
+L("生成 PNG 图片保存或分享","Save or share a PNG image","Simpan atau kongsi imej PNG");
+L("管理固定课表","Manage fixed timetable","Urus jadual tetap");
+L("节次、课程、多个课表","Periods, courses, timetables","Waktu, kelas, jadual");
+L("分享与备份","Share & backup","Kongsi & sandaran");
+L("课前 / 任务提醒、提示方式、手机权限","Class & task alerts, style, permissions","Peringatan kelas & tugasan, gaya, kebenaran");
+L("日期不对","Invalid date","Tarikh tidak sah");
+L("截止","Due ","Tamat ");
+L("无截止日期","No due date","Tiada tarikh akhir");
+L("这周是第几周","Which week is this","Minggu ke berapa");
+L("导入范围","Import range","Julat import");
+L("课程、活动、任务、提醒","Classes, events, tasks, reminders","Kelas, acara, tugasan, peringatan");
+L("本机 OCR 模块未加载，请刷新页面或手动添加。","Offline OCR module didn’t load. Refresh or add manually.","Modul OCR tidak dimuatkan. Muat semula atau tambah manual.");
+L("导出失败：","Export failed: ","Eksport gagal: ");
+L("· 第","· Wk ","· M");
+
+// —— 正则动态模式 ——
+P2(/📌 今天还有 (\d+) 件事要完成，加油！/g,"📌 $1 item(s) left today — you’ve got this!","📌 $1 lagi hari ini — teruskan!");
+P2(/清空本周的 (\d+) 项手动安排？\n（固定课表和重复活动不受影响，清空后无法恢复）/g,"Clear $1 manual event(s) this week?\n(Fixed classes and repeats stay untouched. This cannot be undone.)","Kosongkan $1 acara manual minggu ini?\n(Kelas tetap dan ulangan tidak terjejas.)");
+P2(/任务共 (\d+) 项：完成 (\d+)（(\d+)%）(?:，逾期 (\d+))?。/g,function(_,a,b,c,d){return a+" task(s): "+b+" done ("+c+"%)"+(d?", "+d+" overdue":"")+". "},function(_,a,b,c,d){return a+" tugasan: "+b+" siap ("+c+"%)"+(d?", "+d+" lewat":"")+". "});
+P2(/共安排 ([\d.]+) 小时。/g,"$1 h scheduled.","$1 j dijadualkan.");
+P2(/休息 (\d+) 分钟，下一个是「/g,"Break $1 min — next: “","Rehat $1 min — seterusnya: “");
+P2(/(\d+) 门固定课/g,"$1 fixed class(es)","$1 kelas tetap");
+P2(/(\d+) 周循环/g,"$1-week rotation","kitaran $1 minggu");
+P2(/这周是第 (\d+) 周/g,"This week: Week $1","Minggu ini: Minggu $1");
+P2(/· 第(\d+)周/g,"· Week $1","· Minggu $1");
+P2(/第(\d+)节/g,"P$1","W$1");
+P2(/(\d+) 天后/g,"in $1d","$1 hari lagi");
+P2(/(\d+) 个附件/g,"$1 file(s)","$1 fail");
+P2(/识别到 (\d+) 节课（平均把握 (\d+)%）/g,"Found $1 class(es) (avg confidence $2%)","Ditemui $1 kelas (keyakinan $2%)");
+P2(/正在下载识别数据 (\d+)%（只下载一次）…/g,"Downloading OCR data $1% (once only)…","Memuat turun data OCR $1%…");
+P2(/正在识别 (\d+)%…/g,"Reading image $1%…","Membaca imej $1%…");
+P2(/会先清空现有的 (\d+) 节固定课程，确定？/g,"This will clear $1 existing fixed class(es). Continue?","Ini akan memadam $1 kelas tetap sedia ada. Teruskan?");
+P2(/已加入 (\d+) 节课/g,"Added $1 class(es)","Ditambah $1 kelas");
+P2(/已导入 (\d+) 项/g,"Imported $1 item(s)","Diimport $1 item");
+P2(/从手机日历导入 (\d+) 项活动？/g,"Import $1 event(s) from phone calendar?","Import $1 acara dari kalendar telefon?");
+P2(/已写入 (\d+) 项到「/g,"Wrote $1 item(s) to “","Ditulis $1 item ke “");
+P2(/，失败 (\d+)/g,", $1 failed",", $1 gagal");
+P2(/已删掉上次写入的 (\d+)/g,"Removed $1 previously written","Dipadam $1 yang ditulis sebelum ini");
+P2(/有 (\d+) 项数据在这台设备和云端都被改过了：/g,"$1 item(s) changed on both this device and the cloud: ","$1 item berubah di peranti dan awan: ");
+P2(/已导出，含 (\d+) 个附件。文件可能比较大，请存好。/g,"Exported with $1 attachment(s). Keep the file safe.","Dieksport dengan $1 lampiran. Simpan fail dengan selamat.");
+P2(/每月第 (\d+) 个周([一二三四五六日])/g,"Monthly (week $1)","Bulanan (minggu $1)");
+P2(/每月最后一个周([一二三四五六日])/g,"Monthly (last weekday)","Bulanan (akhir bulan)");
+P2(/每 (\d+) 周重复/g,"Every $1 weeks","Setiap $1 minggu");
+P2(/收到分享的课表「([^」]+)」（(\d+) 节课）。\n导入为一个新课表？（不会改动你现有的课表）/g,"Received shared timetable “$1” ($2 classes).\nImport as a new timetable? (Your existing one won’t change.)","Terima jadual dikongsi “$1” ($2 kelas).\nImport sebagai jadual baharu?");
+P2(/开始（约 (\d+) 分钟后）/g,"starts (in ~$1 min)","bermula (~$1 min lagi)");
+P2(/· 还剩 (\d+) 分钟/g,"· $1 min left","· $1 min lagi");
+P2(/(\d+) 项/g,"$1 item(s)","$1 item");
 })();
 
 ;
@@ -775,17 +1105,7 @@ L(" 拍照可以改用上面的「本机 OCR」（免费，图片不上传）。
           var T=await Translator.create({sourceLanguage:'zh',targetLanguage:tgt});
           return eng=function(x){return T.translate(x)}}}
     }catch(e){}
-    try{
-      var ok=localStorage.getItem('i18n-mt-ok');
-      if(ok==='no'){engDone=true;return null}
-      if(ok!=='1'){
-        if(typeof window.askConfirm!=='function'){engDone=true;return null}
-        if(!(await window.askConfirm('Translate the remaining screens with a free open-source model (Helsinki-NLP opus-mt, ~100 MB download, cached on this device)?\n用开源翻译模型翻译剩下的界面文字（约 100MB，只下载一次）？',{title:'Download translation model',okText:'Download',cancelText:'Skip'}))){localStorage.setItem('i18n-mt-ok','no');engDone=true;return null}
-        localStorage.setItem('i18n-mt-ok','1')}
-      var tf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm');
-      var pipe=await tf.pipeline('translation','Xenova/opus-mt-zh-en');
-      return eng=async function(x){var r=await pipe(x,{max_new_tokens:80});return r&&r[0]&&r[0].translation_text}
-    }catch(e){engDone=true;return null}}
+    engDone=true;return null}
   async function runQ(){
     if(busy||!Q.length)return;busy=true;
     var E=await getEng();

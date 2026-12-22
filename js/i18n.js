@@ -44,17 +44,7 @@
           var T=await Translator.create({sourceLanguage:'zh',targetLanguage:tgt});
           return eng=function(x){return T.translate(x)}}}
     }catch(e){}
-    try{
-      var ok=localStorage.getItem('i18n-mt-ok');
-      if(ok==='no'){engDone=true;return null}
-      if(ok!=='1'){
-        if(typeof window.askConfirm!=='function'){engDone=true;return null}
-        if(!(await window.askConfirm('Translate the remaining screens with a free open-source model (Helsinki-NLP opus-mt, ~100 MB download, cached on this device)?\n用开源翻译模型翻译剩下的界面文字（约 100MB，只下载一次）？',{title:'Download translation model',okText:'Download',cancelText:'Skip'}))){localStorage.setItem('i18n-mt-ok','no');engDone=true;return null}
-        localStorage.setItem('i18n-mt-ok','1')}
-      var tf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm');
-      var pipe=await tf.pipeline('translation','Xenova/opus-mt-zh-en');
-      return eng=async function(x){var r=await pipe(x,{max_new_tokens:80});return r&&r[0]&&r[0].translation_text}
-    }catch(e){engDone=true;return null}}
+    engDone=true;return null}
   async function runQ(){
     if(busy||!Q.length)return;busy=true;
     var E=await getEng();
