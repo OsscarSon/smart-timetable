@@ -132,7 +132,7 @@ supabase/schema.sql   Supabase 建表 + 行级安全 + 附件存储桶，运行�
 
 ## 手机 App（Capacitor）与 Android 桌面小组件
 需要电脑装 Node.js（20 以上）；Android 要 Android Studio，iOS 要 Mac + Xcode + 开发者账号。
-**图省事：`npm run android:setup` 一条命令做完下面前几步（后端网址默认是 smart-timetable-kappa.vercel.app，可用 `-- --api=网址` 改），再照 `BUILD-ANDROID.md` 在 Android Studio 里点几下就能出 APK。**
+**图省事：`npm run android:setup` 一条命令做完下面前几步（默认网址是 mochi-timetable.vercel.app，可用 `-- --api=网址` 改），再照 `BUILD-ANDROID.md` 在 Android Studio 里点几下就能出 APK。**
 ```bash
 npm i                    # package.json 已列好依赖（Capacitor 7、各开源库的固定版本）
 # 在 js/config.js 里填 apiBase = 你的 Vercel 网址（App 里没有同域后端）
@@ -168,5 +168,5 @@ npx cap open android     # 用 Android Studio 运行 / 打 AAB（Build → Gener
 设置 → 账号与同步 里有「使用 Google 继续」按钮。要让它能用，站长需要在后台开启一次（不开的话，点按钮会提示“Google 登录还没在后台开启”，邮箱登录不受影响）：
 1. **Google Cloud Console** → API 和服务 → 凭据 → 创建凭据 → OAuth 客户端 ID → 应用类型选「Web 应用」。「已获授权的重定向 URI」填：`https://<你的 Supabase 项目>.supabase.co/auth/v1/callback`。
 2. **Supabase** → Authentication → Providers → Google：打开，把上一步的 Client ID 和 Client Secret 粘贴进去。
-3. **Supabase** → Authentication → URL Configuration：Site URL 和 Redirect URLs 都加上你的网站地址（如 `https://smart-timetable-kappa.vercel.app`）。
+3. **Supabase** → Authentication → URL Configuration：Site URL 和 Redirect URLs 都加上你的网站地址（如 `https://mochi-timetable.vercel.app`）。
 4. **手机 App（Capacitor）里不显示 Google 按钮**：Google 不允许在内嵌 WebView 里登录，要另外做“系统浏览器 + 深度链接”回到 App，目前没做；手机 App 里用邮箱登录。

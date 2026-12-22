@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 const arg = process.argv.find(a => a.startsWith('--api='));
-const API = (arg ? arg.slice(6) : process.env.MOCHI_API_BASE || 'https://smart-timetable-kappa.vercel.app').replace(/\/$/, '');
+const API = (arg ? arg.slice(6) : process.env.MOCHI_API_BASE || 'https://mochi-timetable.vercel.app').replace(/\/$/, '');
 const major = +process.versions.node.split('.')[0];
 if (major < 20) { console.error(`Node.js 版本太旧（${process.versions.node}）。Capacitor 7 需要 Node 20 或更新：https://nodejs.org`); process.exit(1); }
 if (!existsSync('package.json') || !existsSync('index.html')) { console.error('请在 smart-timetable-main 文件夹里运行这条命令。'); process.exit(1); }
