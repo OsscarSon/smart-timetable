@@ -65,7 +65,7 @@
         if(list.some(function(x){return x.day===wd&&x.s===s&&x.e===en&&x.t===t})){skip++;return}
         add.push({w:w,wd:wd,s:s,e:en,t:t})});
       if(!add.length){say('系统日历里未来 4 周没有可导入的事件（全天事件、跨天事件会跳过）');return}
-      if(!confirm('从手机日历导入 '+add.length+' 项活动？'+(skip?'（另有 '+skip+' 项因跨天 / 超出课表时间范围 / 已存在而跳过）':'')))return;
+      if(!(await askConfirm('从手机日历导入 '+add.length+' 项活动？'+(skip?'（另有 '+skip+' 项因跨天 / 超出课表时间范围 / 已存在而跳过）':''),{title:'导入手机日历',okText:'导入'})))return;
       var snap=Undo.snap(),touched={};
       add.forEach(function(it){(it.w===curW?data:(WK[it.w]=WK[it.w]||[])).push({day:it.wd,s:it.s,e:it.e,t:it.t,c:subjCol(it.t)});touched[it.w]=1});
       Object.keys(touched).forEach(function(w){saveWeek(+w)});

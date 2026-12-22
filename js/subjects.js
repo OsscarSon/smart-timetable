@@ -56,15 +56,15 @@
     COLS.forEach(function(cn){var k=el('i','c-'+cn);k.onclick=function(){col=cn;paint()};sw.appendChild(k)});paint();
     r3.appendChild(sw);c3.appendChild(r3);body.appendChild(c3);
     var ok=el('button','er-btn ok','保存');
-    ok.onclick=function(){var nm=n.value.trim();if(!nm){n.focus();return}
-      var b=lib(),j=find(b,nm);if(j>=0&&j!==i){alert('已经有这个科目了');return}
+    ok.onclick=async function(){var nm=n.value.trim();if(!nm){n.focus();return}
+      var b=lib(),j=find(b,nm);if(j>=0&&j!==i){showToast('已经有这个科目了');return}
       var rec={n:nm,c:col,bl:bl.value.trim(),rm:rm.value.trim(),tc:tc.value.trim()};
-      if(i>=0){var old=b[i].n;b[i]=rec;if(old!==nm&&typeof FX!=='undefined'&&confirm('把已有的「'+old+'」课程也改成「'+nm+'」？')){FX.forEach(function(x){if(x.t===old)x.t=nm});if(typeof fxSave==='function')fxSave();if(typeof draw==='function')draw()}}
+      if(i>=0){var old=b[i].n;b[i]=rec;if(old!==nm&&typeof FX!=='undefined'&&(await askConfirm('把已有的「'+old+'」课程也改成「'+nm+'」？',{okText:'同步改名',cancelText:'不改'}))){FX.forEach(function(x){if(x.t===old)x.t=nm});if(typeof fxSave==='function')fxSave();if(typeof draw==='function')draw()}}
       else b.push(rec);
       save(b);list()};
     var c4=el('div','ed-card');c4.appendChild(ok);body.appendChild(c4);
     if(i>=0){var del=el('button','er-btn','删除这个科目（不影响已有课程）');
-      del.onclick=function(){if(!confirm('从科目库删除「'+s.n+'」？'))return;var b=lib();b.splice(i,1);save(b);list()};c4.appendChild(del)}}
+      del.onclick=async function(){if(!(await askConfirm('从科目库删除「'+s.n+'」？',{okText:'删除',danger:true})))return;var b=lib();b.splice(i,1);save(b);list()};c4.appendChild(del)}}
 
   // 对外：打开选择器。cur = 当前名字，cb(科目或 null)
   window.openSubjects=function(cur,cb){seed();curName=cur||'';onPick=cb;list();mk.classList.add('show');mk.scrollTop=0};

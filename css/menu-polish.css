@@ -1,103 +1,66 @@
 /* Mochi Menu & Settings polish — presentation only. No data or event logic. */
-#dwr{width:min(90vw,370px);padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));gap:14px;background:var(--bg);scrollbar-width:thin}
+#dwr{width:min(90vw,370px);max-width:100vw;box-sizing:border-box;overflow-x:hidden;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));gap:14px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 340 230%22 preserveAspectRatio=%22xMidYMax slice%22%3E%3Cg fill=%22%23ffc58f%22%3E%3Cpath d=%22M70 28l3 9 9 3-9 3-3 9-3-9-9-3 9-3z%22 opacity=%22.55%22/%3E%3Cpath d=%22M262 52l2.2 6.5 6.5 2.2-6.5 2.2-2.2 6.5-2.2-6.5-6.5-2.2 6.5-2.2z%22 opacity=%22.5%22/%3E%3Cpath d=%22M158 14l1.6 4.6 4.6 1.6-4.6 1.6-1.6 4.6-1.6-4.6-4.6-1.6 4.6-1.6z%22 opacity=%22.45%22/%3E%3Ccircle cx=%22300%22 cy=%2222%22 r=%222%22 opacity=%22.5%22/%3E%3Ccircle cx=%2230%22 cy=%2270%22 r=%221.6%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M0 205c40-22 78-24 118-12 46 14 86 10 122-6 40-18 70-10 100 4v39H0z%22 fill=%22%23ff9858%22 fill-opacity=%22.09%22/%3E%3Cg fill=%22%23ff9858%22 fill-opacity=%22.14%22%3E%3Cpath d=%22M44 200l-18 0 12-24-9 0 15-26 15 26-9 0 12 24z%22/%3E%3Crect x=%2242%22 y=%22199%22 width=%224%22 height=%2214%22/%3E%3Cpath d=%22M300 204l-16 0 11-22-8 0 13-23 13 23-8 0 11 22z%22/%3E%3Crect x=%22298%22 y=%22203%22 width=%224%22 height=%2212%22/%3E%3Ccircle cx=%22120%22 cy=%22186%22 r=%2215%22/%3E%3Crect x=%22118%22 y=%22196%22 width=%224%22 height=%2222%22/%3E%3Ccircle cx=%22222%22 cy=%22190%22 r=%2212%22/%3E%3Crect x=%22220%22 y=%22198%22 width=%224%22 height=%2218%22/%3E%3C/g%3E%3Cpath d=%22M0 222c52-12 96-14 140-6 52 9 100 8 200-8v22H0z%22 fill=%22%23ff9858%22 fill-opacity=%22.13%22/%3E%3Cg fill=%22%23ff9858%22 fill-opacity=%22.2%22%3E%3Cpath d=%22M18 218l-20 0 13-26-9 0 16-28 16 28-9 0 13 26z%22/%3E%3Crect x=%2216%22 y=%22217%22 width=%224%22 height=%2213%22/%3E%3Cpath d=%22M96 222l-15 0 10-20-7 0 12-21 12 21-7 0 10 20z%22/%3E%3Crect x=%2294%22 y=%22221%22 width=%224%22 height=%229%22/%3E%3Cpath d=%22M330 222l-20 0 13-25-9 0 16-27 16 27-9 0 13 25z%22/%3E%3Crect x=%22328%22 y=%22221%22 width=%224%22 height=%229%22/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(120% 55% at 50% 108%,color-mix(in srgb,var(--pri) 18%,transparent),transparent 72%);background-repeat:no-repeat,no-repeat;background-position:bottom center,bottom;background-size:100% auto,100% 55%;scrollbar-width:thin}
 #dwr .dw-top{padding:3px 2px 0;min-height:42px}
 #dwr .dw-top h2{font-size:23px;letter-spacing:-.035em;font-weight:850}
 #dwr .ed-x{border-radius:14px}
-.mochi-menu-intro{position:relative;overflow:hidden;border-radius:22px;padding:18px 19px;background:linear-gradient(125deg,color-mix(in srgb,var(--pri) 15%,var(--card)),var(--card) 72%);border:1px solid color-mix(in srgb,var(--pri) 18%,var(--line))}
-.mochi-menu-intro:after{content:'✿';position:absolute;right:12px;bottom:-19px;font-size:88px;opacity:.1;color:var(--pri);pointer-events:none}
-.mochi-menu-eyebrow{display:block;color:var(--pri-ink);font-size:10px;letter-spacing:.15em;font-weight:850;text-transform:uppercase}
-.mochi-menu-intro p{font-size:13px;line-height:1.65;color:var(--soft);margin:7px 0 0;max-width:240px}
-#dwr .grp-t,#v-more .grp-t{padding:12px 8px 4px;font-size:11px;letter-spacing:.12em;color:var(--soft);font-weight:850}
-#dwr .dw-g,#v-more .dw-g{border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:21px;box-shadow:0 6px 24px rgba(85,58,42,.045);overflow:hidden}
-#dwr .dw-r,#v-more .dw-r{min-height:63px;padding:12px 14px;gap:12px;transition:background .15s,transform .15s}
-#dwr .dw-r:hover,#v-more .dw-r:hover{background:color-mix(in srgb,var(--pri) 6%,var(--card))}
-#dwr .dw-r:active,#v-more .dw-r:active{transform:scale(.99)}
-#dwr .dw-r i,#v-more .dw-r i{height:39px;width:39px;border-radius:13px;font-size:19px;background:color-mix(in srgb,var(--pri) 12%,var(--card));flex-shrink:0}
-#dwr .dw-r b,#v-more .dw-r b{font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1.35}
-#dwr .dw-r small,#v-more .dw-r small{font-size:11px;line-height:1.55;margin-top:3px}
-#dwr .dw-r+.dw-r::before,#v-more .dw-r+.dw-r::before{left:65px;right:14px;border-top:1px solid var(--line)}
-#dwr .dw-ch,#v-more .dw-ch{opacity:.65}
-#dwr .dw-ft,#v-more .dw-ft{font-size:11px;letter-spacing:.04em;padding:16px 4px 8px}
-#v-more .mochi-more-heading{padding:8px 3px 10px}
-#v-more .mochi-more-heading h2{font-size:26px;letter-spacing:-.04em;margin:7px 0 4px}
-#v-more .mochi-more-heading p{font-size:13px;color:var(--soft);margin:0;line-height:1.6}
+#dwr .grp-t{padding:12px 8px 4px;font-size:11px;letter-spacing:.12em;color:var(--soft);font-weight:850}
+#dwr .dw-g{width:100%;max-width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:21px;box-shadow:0 6px 24px rgba(85,58,42,.045);overflow:hidden;background:var(--card)}
+#dwr .dw-r{min-height:60px;padding:12px 14px;gap:12px;width:100%;box-sizing:border-box;min-width:0;transition:background .15s,transform .15s}
+#dwr .dw-r:hover{background:color-mix(in srgb,var(--pri) 7%,var(--card))}
+#dwr .dw-r:active{transform:scale(.99)}
+#dwr .dw-r i{height:39px;width:39px;border-radius:13px;font-size:19px;background:color-mix(in srgb,var(--pri) 12%,var(--card));color:var(--pri-ink);flex-shrink:0}
+#dwr .dw-r div{flex:1;min-width:0;overflow-wrap:anywhere}
+#dwr .dw-r b{font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1.35;color:var(--ink)}
+#dwr .dw-r small{font-size:11.5px;line-height:1.5;margin-top:2px;color:var(--soft)}
+#dwr .dw-r+.dw-r::before{left:65px;right:14px;border-top:1px solid var(--line)}
+#dwr .dw-ch{opacity:.65;flex-shrink:0;color:var(--soft)}
+#dwr .dw-ft{font-size:11px;letter-spacing:.04em;padding:16px 4px 8px;color:var(--soft)}
+
+/* Settings index & subpages */
+#v-se{min-width:0;max-width:100%;box-sizing:border-box;overflow-x:hidden}
 #v-se .mochi-settings-head{padding:6px 2px 8px}
 #v-se .mochi-settings-head h2{font-size:25px;letter-spacing:-.035em;margin:7px 0 5px}
-#v-se .mochi-settings-head p{font-size:12px;line-height:1.6;color:var(--soft);margin:0}
+#v-se .mochi-settings-head p{font-size:12.5px;line-height:1.6;color:var(--soft);margin:0}
 #v-se.one .mochi-settings-head p{display:none}
-#v-se .se-idx{display:grid;gap:10px}
-#v-se .se-idx .mrow{width:100%;min-height:76px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:19px;box-shadow:0 5px 20px rgba(85,58,42,.045);background:var(--card);padding:14px;gap:13px;transition:background .15s,transform .15s}
-#v-se .se-idx .mrow:hover{background:color-mix(in srgb,var(--pri) 5%,var(--card))}
+#v-se .se-idx{display:grid;gap:10px;width:100%;max-width:100%;box-sizing:border-box}
+#v-se .se-idx .mrow{width:100%;max-width:100%;min-width:0;min-height:72px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:19px;box-shadow:0 5px 20px rgba(85,58,42,.045);background:var(--card);color:var(--ink);padding:14px;gap:13px;transition:background .15s,transform .15s}
+#v-se .se-idx .mrow:hover{background:color-mix(in srgb,var(--pri) 6%,var(--card))}
 #v-se .se-idx .mrow:active{transform:scale(.99)}
-#v-se .se-idx .mrow span{width:44px;height:44px;border-radius:15px;background:color-mix(in srgb,var(--pri) 13%,var(--card));display:grid;place-items:center;font-size:21px}
-#v-se .se-idx .mrow b{font-size:15px;font-weight:800}
-#v-se .se-idx .mrow small{font-size:12px;line-height:1.5;margin-top:4px}
-#v-se .se-idx .mrow i{font-size:21px;opacity:.65}
-#v-se .sec.cur{gap:11px}
-#v-se .sec .hs{font-size:14px;letter-spacing:-.01em;margin-top:18px;padding-bottom:6px}
+#v-se .se-idx .mrow span{width:44px;height:44px;border-radius:15px;background:color-mix(in srgb,var(--pri) 14%,var(--card));color:var(--pri-ink);display:grid;place-items:center;font-size:21px;flex-shrink:0}
+#v-se .se-idx .mrow div{flex:1;min-width:0;overflow-wrap:anywhere}
+#v-se .se-idx .mrow b{font-size:15px;font-weight:800;line-height:1.3;color:var(--ink)}
+#v-se .se-idx .mrow small{font-size:12px;line-height:1.5;margin-top:3px;color:var(--soft)}
+#v-se .se-idx .mrow i{font-size:21px;opacity:.65;flex-shrink:0;color:var(--soft)}
+#v-se .sec.cur{gap:11px;min-width:0;max-width:100%}
+#v-se .sec .hs{font-size:14px;letter-spacing:-.01em;margin-top:18px;padding-bottom:11px}
 #v-se .sec .hs:first-child{margin-top:4px}
-#v-se .sec .tp{border-radius:15px;padding:13px 14px;min-height:52px;gap:12px;background:var(--card);border:1px solid var(--line)}
-#v-se .sec .tp .n{line-height:1.45;font-weight:650}
-#v-se .sec .tp .n small{font-size:11px;line-height:1.55;margin-top:4px;font-weight:400}
+#v-se .sec .tp{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border-radius:15px;padding:13px 14px;min-height:52px;gap:10px;background:var(--card);border:1px solid var(--line)}
+#v-se .sec .tp .n{flex:1 1 8em;min-width:0;line-height:1.45;font-weight:650;overflow-wrap:anywhere}
+#v-se .sec .tp .n small{font-size:11.5px;line-height:1.5;margin-top:3px;font-weight:400;color:var(--soft)}
 #v-se .sec .msg{line-height:1.65}
-#v-se .sec .chip,#v-se .sec .sel{border-radius:13px}
-#v-se .sec button:focus-visible,#v-se .se-idx button:focus-visible,#dwr button:focus-visible,#v-more button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-@media(max-width:380px){#dwr{padding-left:12px;padding-right:12px}#dwr .dw-r,#v-more .dw-r{padding:11px 10px}#v-se .se-idx .mrow{padding:12px}}
-@media(prefers-reduced-motion:reduce){#dwr .dw-r,#v-more .dw-r,#v-se .se-idx .mrow{transition:none}}
+#v-se .sec .chip,#v-se .sec .sel{border-radius:13px;max-width:100%}
+#v-se .sec button:focus-visible,#v-se .se-idx button:focus-visible,#dwr button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 
-/* Mochi illustrated banner refresh: art on right, copy remains selectable and translatable. */
-.mochi-menu-intro{min-height:94px;display:flex;flex-direction:column;justify-content:center;padding:16px 19px;background-color:#3a251e;background-image:linear-gradient(90deg,#3a251e 0%,#3a251e 42%,rgba(58,37,30,.12) 78%),url('../assets/mochi-banner-space.webp');background-repeat:no-repeat;background-position:center,right center;background-size:100% 100%,auto 100%;border:1px solid #684331;isolation:isolate}
-.mochi-menu-intro:after{content:none}
-.mochi-menu-eyebrow{color:#ff9858;position:relative;z-index:1;max-width:65%;text-shadow:0 1px 2px #2a1b17}
-.mochi-menu-intro p{color:#d9c0b0;position:relative;z-index:1;max-width:61%;font-size:12px;line-height:1.45;margin-top:7px;text-shadow:0 1px 2px #2a1b17}
-#v-more .mochi-more-heading{min-height:106px;display:flex;flex-direction:column;justify-content:center;border-radius:20px;padding:15px 18px;margin-bottom:13px;background-color:#38241e;background-image:linear-gradient(90deg,#38241e 0%,#38241e 43%,rgba(56,36,30,.12) 80%),url('../assets/mochi-banner-more.webp');background-repeat:no-repeat;background-position:center,right center;background-size:100% 100%,auto 100%;border:1px solid #644132}
-#v-more .mochi-more-heading h2{color:#fff1e6;font-size:22px;position:relative;z-index:1;max-width:65%}
-#v-more .mochi-more-heading p{color:#dec5b5;font-size:12px;position:relative;z-index:1;max-width:63%}
-#v-more .mochi-more-heading .mochi-menu-eyebrow{color:#ff9858}
-@media(max-width:640px){.mochi-menu-intro{min-height:84px;padding:13px 15px}.mochi-menu-eyebrow{font-size:9px;letter-spacing:.1em}.mochi-menu-intro p{font-size:11px;max-width:60%}#v-more .mochi-more-heading{min-height:90px;padding:12px 15px}#v-more .mochi-more-heading h2{font-size:20px}#v-more .mochi-more-heading p{font-size:11px}}
-@media(min-width:641px) and (max-width:1024px){#v-more .mochi-more-heading{min-height:98px}}
-
-/* v9.7.1：横幅的插画不再被深色渐变盖住（淡出边缘，没有硬边）；侧边菜单加一层柔和的森林夜景背景，颜色随主题 */
-.mochi-menu-intro,#v-more .mochi-more-heading{position:relative;overflow:hidden;background-image:radial-gradient(circle at 86% 45%,rgba(255,152,88,.22),transparent 58%)}
-.mochi-menu-intro::before,#v-more .mochi-more-heading::before{content:"";position:absolute;top:0;right:0;bottom:0;width:clamp(150px,42%,260px);background:url('../assets/mochi-banner-space.webp') right center/auto 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 55%);mask-image:linear-gradient(90deg,transparent 0,#000 55%);pointer-events:none;z-index:0}
-#v-more .mochi-more-heading::before{background-image:url('../assets/mochi-banner-more.webp')}
-.mochi-menu-intro>*,#v-more .mochi-more-heading>*{position:relative;z-index:1}
-#v-more .mochi-more-heading h2,#v-more .mochi-more-heading p,.mochi-menu-eyebrow,.mochi-menu-intro p{max-width:58%}
-#dwr{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 340 230%22 preserveAspectRatio=%22xMidYMax slice%22%3E%3Cg fill=%22%23ffc58f%22%3E%3Cpath d=%22M70 28l3 9 9 3-9 3-3 9-3-9-9-3 9-3z%22 opacity=%22.55%22/%3E%3Cpath d=%22M262 52l2.2 6.5 6.5 2.2-6.5 2.2-2.2 6.5-2.2-6.5-6.5-2.2 6.5-2.2z%22 opacity=%22.5%22/%3E%3Cpath d=%22M158 14l1.6 4.6 4.6 1.6-4.6 1.6-1.6 4.6-1.6-4.6-4.6-1.6 4.6-1.6z%22 opacity=%22.45%22/%3E%3Ccircle cx=%22300%22 cy=%2222%22 r=%222%22 opacity=%22.5%22/%3E%3Ccircle cx=%2230%22 cy=%2270%22 r=%221.6%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M0 205c40-22 78-24 118-12 46 14 86 10 122-6 40-18 70-10 100 4v39H0z%22 fill=%22%23ff9858%22 fill-opacity=%22.09%22/%3E%3Cg fill=%22%23ff9858%22 fill-opacity=%22.14%22%3E%3Cpath d=%22M44 200l-18 0 12-24-9 0 15-26 15 26-9 0 12 24z%22/%3E%3Crect x=%2242%22 y=%22199%22 width=%224%22 height=%2214%22/%3E%3Cpath d=%22M300 204l-16 0 11-22-8 0 13-23 13 23-8 0 11 22z%22/%3E%3Crect x=%22298%22 y=%22203%22 width=%224%22 height=%2212%22/%3E%3Ccircle cx=%22120%22 cy=%22186%22 r=%2215%22/%3E%3Crect x=%22118%22 y=%22196%22 width=%224%22 height=%2222%22/%3E%3Ccircle cx=%22222%22 cy=%22190%22 r=%2212%22/%3E%3Crect x=%22220%22 y=%22198%22 width=%224%22 height=%2218%22/%3E%3C/g%3E%3Cpath d=%22M0 222c52-12 96-14 140-6 52 9 100 8 200-8v22H0z%22 fill=%22%23ff9858%22 fill-opacity=%22.13%22/%3E%3Cg fill=%22%23ff9858%22 fill-opacity=%22.2%22%3E%3Cpath d=%22M18 218l-20 0 13-26-9 0 16-28 16 28-9 0 13 26z%22/%3E%3Crect x=%2216%22 y=%22217%22 width=%224%22 height=%2213%22/%3E%3Cpath d=%22M96 222l-15 0 10-20-7 0 12-21 12 21-7 0 10 20z%22/%3E%3Crect x=%2294%22 y=%22221%22 width=%224%22 height=%229%22/%3E%3Cpath d=%22M330 222l-20 0 13-25-9 0 16-27 16 27-9 0 13 25z%22/%3E%3Crect x=%22328%22 y=%22221%22 width=%224%22 height=%229%22/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(120% 55% at 50% 108%,color-mix(in srgb,var(--pri) 18%,transparent),transparent 72%);background-repeat:no-repeat,no-repeat;background-position:bottom center,bottom;background-size:100% auto,100% 55%}
-
-/* v9.7.1 More banner correction: one artwork layer, seamless blend, safe copy */
-#v-more .mochi-more-heading{
-  isolation:isolate;overflow:hidden;position:relative;box-sizing:border-box;
-  background:#38241e!important;
-  min-height:112px;
-}
-#v-more .mochi-more-heading::before{
-  content:"";position:absolute;inset:0 0 0 auto;
-  width:min(48%,390px);height:100%;
-  background-image:url('../assets/mochi-banner-more.webp');
-  background-size:auto 100%;background-position:right center;background-repeat:no-repeat;
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.16) 12%,#000 53%);
-  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.16) 12%,#000 53%);
-  pointer-events:none;z-index:0;
-}
-#v-more .mochi-more-heading::after{
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(90deg,#38241e 0%,rgba(56,36,30,.96) 37%,rgba(56,36,30,.25) 75%,transparent 100%);
-}
-#v-more .mochi-more-heading>*{position:relative;z-index:1}
-#v-more .mochi-more-heading h2,#v-more .mochi-more-heading p{max-width:65%;}
-@media(max-width:640px){
- #v-more .mochi-more-heading{min-height:92px}
- #v-more .mochi-more-heading::before{width:56%}
- #v-more .mochi-more-heading h2,#v-more .mochi-more-heading p{max-width:60%}
+/* Dark-mode refinement */
+:root[data-theme="dark"] #dwr .dw-g,
+:root[data-theme="dark"] #v-se .se-idx .mrow{box-shadow:0 6px 22px rgba(0,0,0,.28);border-color:var(--line)}
+:root[data-theme="dark"] #dwr .dw-r:hover,
+:root[data-theme="dark"] #v-se .se-idx .mrow:hover{background:color-mix(in srgb,var(--pri) 11%,var(--card))}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #dwr .dw-g,
+  :root:not([data-theme="light"]) #v-se .se-idx .mrow{box-shadow:0 6px 22px rgba(0,0,0,.28);border-color:var(--line)}
+  :root:not([data-theme="light"]) #dwr .dw-r:hover,
+  :root:not([data-theme="light"]) #v-se .se-idx .mrow:hover{background:color-mix(in srgb,var(--pri) 11%,var(--card))}
 }
 
-/* Banner art edge fix: the art box now matches the picture's own aspect ratio, so the fade mask covers the real
-   picture edge (before, the box was wider than the picture and left a hard rectangular edge on wide screens). */
-#v-more .mochi-more-heading::before{width:auto;max-width:60%;aspect-ratio:152/97;background-size:100% 100%;
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 22%,#000 60%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 22%,#000 60%)}
-.mochi-menu-intro::before{width:auto;max-width:60%;aspect-ratio:190/102;background-size:100% 100%;
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 22%,#000 60%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 22%,#000 60%)}
+@media(max-width:390px){
+  #dwr{padding-left:12px;padding-right:12px}
+  #dwr .dw-r{padding:11px 11px;gap:10px}
+  #dwr .dw-r+.dw-r::before{left:60px;right:11px}
+  #v-se .se-idx .mrow{padding:12px;gap:11px}
+  #v-se .sec .tp{padding:11px 12px}
+}
+@media(prefers-reduced-motion:reduce){#dwr .dw-r,#v-se .se-idx .mrow{transition:none}}
 
 /* v9.8.7：版本号下面的作者 Instagram 链接 */
 .dw-by{margin-top:4px}

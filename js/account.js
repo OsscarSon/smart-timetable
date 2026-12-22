@@ -1,13 +1,7 @@
-// 设置页：账号与云同步面板 + 开源库加载状态
+// 设置页：账号与云同步面板
 (function(){
-  var box=document.getElementById('cloud'),libs=document.getElementById('libs');
-  function libLine(){
-    var L=[['dayjs',typeof dayjs==='function'],['rrule',!!(window.rrule&&window.rrule.RRule)],['ts-fsrs',typeof FS!=='undefined'&&!!FS],
-      ['Dexie',typeof Dexie==='function'],['Lucide',!!(window.lucide&&window.lucide.createIcons)],['Chart.js',typeof Chart==='function'],['lz-string',!!window.LZString],['qrcode',typeof qrcode==='function'],['Supabase',!!(window.supabase&&window.supabase.createClient)]];
-    libs.innerHTML='';
-    L.forEach(function(x){libs.appendChild(el('span',x[1]?'ok':'no',x[0]+(x[1]?' ✓':' ✗')))});
-    if(L.some(function(x){return !x[1]}))libs.appendChild(el('div','msg','✗ = 没加载到，对应功能自动退回基础版'))}
-  libLine();
+  var box=document.getElementById('cloud');
+  if(!box)return;
   function inp(type,ph){var i=el('input');i.type=type;i.placeholder=ph;i.autocomplete=type==='password'?'current-password':'email';i.setAttribute('aria-label',ph);return i}
   function render(){
     box.innerHTML='';
@@ -44,8 +38,8 @@
     var t=el('div','tp'),n=el('div','n','✅ '+u.email);n.appendChild(el('small',null,s.msg||''));t.appendChild(n);box.appendChild(t);
     var r=el('div','row'),b1=el('button',null,'立即同步'),b2=el('button',null,'退出登录');
     b1.onclick=function(){cloud.syncNow()};
-    b2.onclick=function(){
-      var clr=confirm('退出登录。\n\n要同时清除这台设备上的数据吗？（数据仍保存在云端，适合公用电脑）\n\n【确定】清除本机　【取消】保留本机');
+    b2.onclick=async function(){
+      var clr=await askConfirm('退出登录。\n\n要同时清除这台设备上的数据吗？（数据仍保存在云端，适合公用电脑）',{title:'退出登录',okText:'清除本机',cancelText:'保留本机',danger:true});
       cloud.signOut(clr).then(function(){if(clr)location.reload();else render()})};
     r.appendChild(b1);r.appendChild(b2);box.appendChild(r);
     box.appendChild(el('div','msg','附件文件在登录后会自动上传到云端，换设备也能打开。'));

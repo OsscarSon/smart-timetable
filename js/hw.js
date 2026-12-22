@@ -41,11 +41,11 @@ function rHw(){
   [['todo','待办'],['all','全部'],['done','已完成']].forEach(function(p){var b=el('button','chip'+(HF.st===p[0]?' on':''),p[1]);b.onclick=function(){HF.st=p[0];rHw()};f.appendChild(b)});
   var subs=[];HW.forEach(function(h){if(h.sb&&subs.indexOf(h.sb)<0)subs.push(h.sb)});
   if(HF.sb&&subs.indexOf(HF.sb)<0)HF.sb='';
-  if(subs.length){var all=el('button','chip'+(!HF.sb?' on':''),'全部科目');all.onclick=function(){HF.sb='';rHw()};f.appendChild(all);
+  if(subs.length){var all=el('button','chip'+(!HF.sb?' on':''),'全部类别');all.onclick=function(){HF.sb='';rHw()};f.appendChild(all);
     subs.forEach(function(s){var b=el('button','chip'+(HF.sb===s?' on':''),s);b.onclick=function(){HF.sb=HF.sb===s?'':s;rHw()};f.appendChild(b)})}
   var box=document.getElementById('hwl');box.innerHTML='';
   var L=HW.filter(hwMatch),todo=L.filter(function(h){return !h.done}),done=L.filter(function(h){return h.done});
-  if(!L.length){box.appendChild(el('div','msg',HW.length?'没有符合条件的作业～':'还没有作业，点上面的“＋ 新作业”记一条吧 🐱'));return}
+  if(!L.length){box.appendChild(el('div','msg',HW.length?'没有符合条件的任务～':'还没有任务，点上面的“＋ 新任务”记一条吧'));return}
   var t=isoOf(todayDn),by={},nod=[],over=[];
   todo.forEach(function(h){if(!h.due)nod.push(h);else if(h.due<t)over.push(h);else(by[h.due]=by[h.due]||[]).push(h)});
   over.sort(function(a,b){return a.due<b.due?-1:1});
@@ -74,13 +74,13 @@ hwfi.onchange=async function(){
   var fs=[].slice.call(hwfi.files);hwfi.value='';
   for(var i=0;i<fs.length;i++){
     try{hwam.textContent='处理中…';var m=await fileAdd(HWID,fs[i]);HAT.push(m);HNEW.push(m.id)}
-    catch(e){alert(String(e.message||e))}}
+    catch(e){showToast(String(e.message||e))}}
   rAt()};
 function hwCancel(){HNEW.forEach(fileDel);HNEW=[];closeHw()}   // 取消：这次新加的文件也删掉
 [['今天',0],['明天',1],['下周同一天',7]].forEach(function(p){var b=el('button','chip',p[0]);b.onclick=function(){hwdu.value=isoOf(todayDn+p[1])};document.getElementById('hwqd').appendChild(b)});
 var noDue=el('button','chip','不设截止');noDue.onclick=function(){hwdu.value=''};document.getElementById('hwqd').appendChild(noDue);
 function openHw(h){
-  HC=h||null;document.getElementById('hwt').textContent=h?'修改作业':'新作业';
+  HC=h||null;document.getElementById('hwt').textContent=h?'修改任务':'新任务';
   HWID=h?h.id:uid();HAT=h&&h.att?h.att.slice():[];HNEW=[];HRM=[];rAt();
   hwn.value=h?h.t:'';hwsb.value=h?(h.sb||''):(HF.sb||'');hwdu.value=h?(h.due||''):isoOf(todayDn+1);hwno.value=h?(h.note||''):'';hwli.value=h?(h.link||''):'';
   var dl3=document.getElementById('hwsl');dl3.innerHTML='';subjList().forEach(function(s){var o=document.createElement('option');o.value=s;dl3.appendChild(o)});
@@ -89,10 +89,10 @@ function openHw(h){
 function closeHw(){hm5.classList.remove('show')}
 hm5.onclick=hwCancel;document.getElementById('hwx').onclick=hwCancel;
 document.getElementById('hwa').onclick=function(){openHw(null)};
-document.getElementById('hwd').onclick=function(){if(!HC||!confirm('删除这条作业？'))return;(HC.att||[]).forEach(function(a){fileDel(a.id)});HNEW.forEach(fileDel);HNEW=[];HW=HW.filter(function(z){return z!==HC});hwSave();closeHw();rHw();if(typeof bnr==='function')bnr()};
+document.getElementById('hwd').onclick=async function(){if(!HC||!(await askConfirm('删除这条任务？',{okText:'删除',danger:true})))return;(HC.att||[]).forEach(function(a){fileDel(a.id)});HNEW.forEach(fileDel);HNEW=[];HW=HW.filter(function(z){return z!==HC});hwSave();closeHw();rHw();if(typeof bnr==='function')bnr()};
 document.getElementById('hwok').onclick=function(){
   var t=hwn.value.trim();if(!t){hwn.focus();return}
-  var lk=hwli.value.trim();if(lk&&!safeUrl(lk)){alert('链接要以 http:// 或 https:// 开头（或直接写网址）');return}
+  var lk=hwli.value.trim();if(lk&&!safeUrl(lk)){showToast('链接要以 http:// 或 https:// 开头（或直接写网址）');return}
   var o=HC||{id:HWID,done:0,ts:Date.now()};
   o.t=t.slice(0,60);o.sb=hwsb.value.trim().slice(0,12);o.due=hwdu.value||'';o.note=hwno.value.trim().slice(0,300);o.link=lk;
   o.att=HAT.slice();if(!o.att.length)delete o.att;HRM.forEach(fileDel);HNEW=[];HRM=[];

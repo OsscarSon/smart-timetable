@@ -87,9 +87,150 @@
           type:types.indexOf(x[6])>=0?x[6]:'课',wk:wk&&wk.length?wk:null,c:COLS.indexOf(x[8])>=0?x[8]:subjCol(t)}}).filter(Boolean);
       if(!fx.length)throw new Error('里面没有课程');
       var name=String(p.n||'分享的课表').slice(0,12);
-      if(!confirm('收到分享的课表「'+name+'」（'+fx.length+' 节课）。\n导入为一个新课表？（不会改动你现有的课表）')){clear();return}
-      var t={id:'t'+uid(),name:name,arch:false,cyc:cyc,anc:mondayDn(todayDn),per:per.length?per:TT.per.map(function(x){return {s:x.s,e:x.e}})};
-      TTS.list.push(t);TTS.active=t.id;ttSave();put2(tkOf('mochi-fx',t.id),fx);clear();location.reload()
-    }catch(e){clear();alert('这个分享链接打不开：'+(e&&e.message||e))}}
+      askConfirm('收到分享的课表「'+name+'」（'+fx.length+' 节课）。\n导入为一个新课表？（不会改动你现有的课表）',{title:'导入分享课表',okText:'导入'}).then(function(ok){
+        if(!ok){clear();return}
+        var t={id:'t'+uid(),name:name,arch:false,cyc:cyc,anc:mondayDn(todayDn),per:per.length?per:TT.per.map(function(x){return {s:x.s,e:x.e}})};
+        TTS.list.push(t);TTS.active=t.id;ttSave();put2(tkOf('mochi-fx',t.id),fx);clear();location.reload()});
+    }catch(e){clear();if(typeof showToast==='function')showToast('这个分享链接打不开：'+(e&&e.message||e))}}
+  // ---------- 导出本周课表为高清 PNG ----------
+  function roundRect(ctx,x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function clipText(ctx,text,maxW){
+    if(ctx.measureText(text).width<=maxW)return text;
+    var s=text;while(s.length>1&&ctx.measureText(s+'…').width>maxW)s=s.slice(0,-1);
+    return s+'…'}
+  function exportWeekPng(){
+    try{
+      refreshBlocks();
+      var cs=getComputedStyle(document.documentElement);
+      var bg=cs.getPropertyValue('--card').trim()||'#ffffff';
+      var ink=cs.getPropertyValue('--ink').trim()||'#4a3a35';
+      var soft=cs.getPropertyValue('--soft').trim()||'#756058';
+      var line=cs.getPropertyValue('--line').trim()||'#ffe0cf';
+      var pri=cs.getPropertyValue('--pri').trim()||'#ff8f4d';
+      var colMap={
+        pink:cs.getPropertyValue('--pink').trim()||'#ffd6e0',
+        mint:cs.getPropertyValue('--mint').trim()||'#d4f3e4',
+        sky:cs.getPropertyValue('--sky').trim()||'#d6e8ff',
+        lemon:cs.getPropertyValue('--lemon').trim()||'#fff2b8',
+        peach:cs.getPropertyValue('--peach').trim()||'#ffd2b3'};
+      var vd=visDays(),nCols=vd.length;
+      var items=weekItems();
+      var adItems=(typeof weekAllDay==='function')?weekAllDay():[];
+      var h0=SET.h0!=null?SET.h0:8,h1=SET.h1!=null?SET.h1:22;
+      items.forEach(function(o){
+        if(o.s<h0*60)h0=Math.max(0,Math.floor(o.s/60));
+        if(Math.min(o.e,1440)>h1*60)h1=Math.min(24,Math.ceil(Math.min(o.e,1440)/60))});
+      if(h1<=h0)h1=Math.min(24,h0+1);
+
+      var W=1200,PAD=28,HDR_H=78,DAY_H=52,GUT_W=68,HR_PX=64,AD_H=adItems.length?46:0;
+      var gridW=W-PAD*2-GUT_W,colW=gridW/nCols,gridH=(h1-h0)*HR_PX;
+      var H=PAD+HDR_H+DAY_H+AD_H+gridH+PAD+16;
+      var dpr=2,cv=document.createElement('canvas');
+      cv.width=W*dpr;cv.height=H*dpr;
+      var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+
+      // 背景
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      // 标题
+      var a=dnDate(wsDn(curW)),b=dnDate(wsDn(curW)+6);
+      var rangeTxt=a.y+'/'+a.m+'/'+a.d+' – '+b.m+'/'+b.d;
+      ctx.fillStyle=ink;ctx.font='700 28px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textBaseline='top';
+      ctx.fillText(TT.name||'Mochi 时间表',PAD,PAD);
+      ctx.fillStyle=soft;ctx.font='600 16px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(rangeTxt,PAD,PAD+38);
+      // 强调线
+      ctx.fillStyle=pri;ctx.fillRect(PAD,PAD+HDR_H-14,W-PAD*2,3);
+
+      var topY=PAD+HDR_H;
+      // 星期列头
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      vd.forEach(function(wd,ci){
+        var cx=PAD+GUT_W+ci*colW,wdt=wkDay(curW,wd),isT=curW===thisW&&wd===todayIdx;
+        if(isT){ctx.fillStyle=pri;roundRect(ctx,cx+4,topY+4,colW-8,DAY_H-8,12);ctx.fill();ctx.fillStyle='#ffffff'}
+        else ctx.fillStyle=ink;
+        ctx.font='700 16px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText('周'+DAYS[wd],cx+colW/2,topY+18);
+        ctx.font='600 13px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+        if(!isT)ctx.fillStyle=soft;
+        ctx.fillText(wdt.m+'/'+wdt.d,cx+colW/2,topY+36)});
+      topY+=DAY_H;
+
+      // 全天事件条
+      if(adItems.length){
+        ctx.strokeStyle=line;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(PAD,topY);ctx.lineTo(W-PAD,topY);ctx.stroke();
+        ctx.fillStyle=soft;ctx.textAlign='right';ctx.textBaseline='middle';
+        ctx.font='600 13px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText('全天',PAD+GUT_W-10,topY+AD_H/2);
+        ctx.textAlign='left';
+        vd.forEach(function(wd,ci){
+          var cx=PAD+GUT_W+ci*colW;
+          var list=adItems.filter(function(o){return o.day===wd});
+          if(!list.length)return;
+          var pW=(colW-10)/list.length;
+          list.forEach(function(o,pi){
+            var px=cx+5+pi*pW;
+            ctx.fillStyle=colMap[o.c]||colMap.pink;
+            roundRect(ctx,px,topY+8,Math.max(12,pW-4),AD_H-16,8);ctx.fill();
+            ctx.fillStyle=ink;ctx.font='700 12px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+            ctx.fillText(clipText(ctx,o.t,pW-14),px+6,topY+AD_H/2)})});
+        topY+=AD_H}
+
+      // 网格线与时间刻度
+      ctx.strokeStyle=line;ctx.lineWidth=1;
+      for(var h=h0;h<=h1;h++){
+        var gy=topY+(h-h0)*HR_PX;
+        ctx.beginPath();ctx.moveTo(PAD+GUT_W,gy);ctx.lineTo(W-PAD,gy);ctx.stroke();
+        ctx.fillStyle=soft;ctx.textAlign='right';ctx.textBaseline='middle';
+        ctx.font='600 12px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(hm(h),PAD+GUT_W-10,gy)}
+      for(var ci2=0;ci2<=nCols;ci2++){
+        var gx=PAD+GUT_W+ci2*colW;
+        ctx.beginPath();ctx.moveTo(gx,topY);ctx.lineTo(gx,topY+gridH);ctx.stroke()}
+
+      // 定时事件块（支持并排显示）
+      ctx.textAlign='left';ctx.textBaseline='top';
+      vd.forEach(function(wd,ci){
+        var cx=PAD+GUT_W+ci*colW;
+        var L=items.filter(function(o){return o.day===wd&&Math.min(o.e,1440)>h0*60&&o.s<h1*60});
+        L.forEach(function(o){o.s0=Math.max(o.s,h0*60);o.e0=Math.min(o.e,h1*60)});
+        layLanes(L);
+        L.forEach(function(o){
+          var bw=(colW-8)/o.nl,bx=cx+4+o.ln*bw,by=topY+(o.s0-h0*60)/60*HR_PX+1,bh=Math.max(20,(o.e0-o.s0)/60*HR_PX-3);
+          ctx.fillStyle=colMap[o.c]||colMap.sky;
+          roundRect(ctx,bx,by,Math.max(12,bw-2),bh,10);ctx.fill();
+          if(o.k==='f'){ctx.fillStyle=pri;roundRect(ctx,bx,by,4,bh,2);ctx.fill()}
+          ctx.save();
+          if(o.dn)ctx.globalAlpha=0.5;
+          ctx.fillStyle=ink;
+          var tx=bx+(o.k==='f'?10:8),maxW=Math.max(10,bw-16);
+          ctx.font='700 13px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+          ctx.fillText(clipText(ctx,o.t,maxW),tx,by+5);
+          if(bh>=38){
+            ctx.font='500 11px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+            ctx.fillText(clipText(ctx,tmin(o.s)+'–'+tmin(o.e),maxW),tx,by+22)}
+          if(bh>=54&&o.sub){
+            ctx.font='500 11px "Nunito","PingFang SC","Microsoft YaHei",sans-serif';
+            ctx.fillText(clipText(ctx,o.sub,maxW),tx,by+37)}
+          ctx.restore()})});
+
+      var fn='mochi-timetable-'+isoOf(wsDn(curW))+'.png';
+      var url=cv.toDataURL('image/png');
+      var link=document.createElement('a');link.href=url;link.download=fn;
+      document.body.appendChild(link);link.click();link.remove();
+      if(typeof showToast==='function')showToast('已导出图片：'+fn)
+    }catch(e){
+      if(typeof showToast==='function')showToast('导出图片失败：'+(e&&e.message||e))}
+  }
+  window.exportWeekPng=exportWeekPng;
+  var _wpng=document.getElementById('wpng');
+  if(_wpng)_wpng.onclick=function(){
+    var wp=document.getElementById('wpop');if(wp)wp.hidden=true;
+    var wm=document.getElementById('wmore');if(wm)wm.setAttribute('aria-expanded','false');
+    exportWeekPng()};
+
   setTimeout(tryImport,400);window.addEventListener('hashchange',tryImport);
 })();

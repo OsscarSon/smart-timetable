@@ -33,7 +33,7 @@ L(" 分钟后）"," min)"," min lagi)");L(" 开始（约 "," starts (in about ",
 // ---- 标点（句子拼接用）----
 L("（"," ("," (");L("）",")",")");L("　","  ","  ");L("、",", ",", ");L("，",", ",", ");L("；","; ","; ");L("：",": ",": ");L("「","“","“");L("」","”","”");L("」→","” → ","” → ");
 // ---- 日视图 / 课表 ----
-L("早安 ☀️","Good morning ☀️","Selamat pagi ☀️");L("午安 🍱","Good noon 🍱","Selamat tengah hari 🍱");L("下午好 🌤️","Good afternoon 🌤️","Selamat petang 🌤️");L("晚上好 🌙","Good evening 🌙","Selamat malam 🌙");L("，小主人","","");
+L("早安 ☀️","Good morning ☀️","Selamat pagi ☀️");L("中午好 🌤️","Good afternoon 🌤️","Selamat tengah hari 🌤️");L("下午好 🌤️","Good afternoon 🌤️","Selamat petang 🌤️");L("晚上好 🌙","Good evening 🌙","Selamat malam 🌙");
 L("进行中","In progress","Sedang berlangsung");L("下一项","Up next","Seterusnya");
 L("今天的安排都结束了 🎉","All done for today 🎉","Semua selesai untuk hari ini 🎉");
 L("今天没有安排，好好休息 ☕","Nothing scheduled today — enjoy the rest ☕","Tiada jadual hari ini — berehatlah ☕");

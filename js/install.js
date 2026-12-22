@@ -29,7 +29,7 @@
       m.appendChild(d);document.body.appendChild(m)}
     m.classList.add('show')}
   window.openInstall=async function(){
-    if(dp){var p=dp;dp=null;try{p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted')alert(t(T.done))}catch(e){help()}return}
+    if(dp){var p=dp;dp=null;try{p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted'&&window.showToast)showToast(t(T.done))}catch(e){help()}return}
     help()};
   window.INSTALL_MENU=['⬇️',t(T.menu[0]),t(T.menu[1]),function(){if(window.closeMenu)closeMenu();openInstall()}];
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});

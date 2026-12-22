@@ -48,7 +48,8 @@
       var ok=localStorage.getItem('i18n-mt-ok');
       if(ok==='no'){engDone=true;return null}
       if(ok!=='1'){
-        if(!confirm('Translate the remaining screens with a free open-source model (Helsinki-NLP opus-mt, ~100 MB download, cached on this device)?\n用开源翻译模型翻译剩下的界面文字（约 100MB，只下载一次）？')){localStorage.setItem('i18n-mt-ok','no');engDone=true;return null}
+        if(typeof window.askConfirm!=='function'){engDone=true;return null}
+        if(!(await window.askConfirm('Translate the remaining screens with a free open-source model (Helsinki-NLP opus-mt, ~100 MB download, cached on this device)?\n用开源翻译模型翻译剩下的界面文字（约 100MB，只下载一次）？',{title:'Download translation model',okText:'Download',cancelText:'Skip'}))){localStorage.setItem('i18n-mt-ok','no');engDone=true;return null}
         localStorage.setItem('i18n-mt-ok','1')}
       var tf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm');
       var pipe=await tf.pipeline('translation','Xenova/opus-mt-zh-en');
@@ -95,11 +96,6 @@
       if(typeof RP!=='undefined')each(RP,function(x){add(x.t)});
       if(typeof RM!=='undefined')each(RM,function(x){add(x.t)});
       if(typeof HW!=='undefined')each(HW,function(x){add(x.t);add(x.sb);add(x.note)});
-      if(typeof SP!=='undefined')each(SP,function(x){add(x.n)});
-      if(typeof BT!=='undefined'){each(BT.am,add);each(BT.pm,add)}
-      if(typeof DI!=='undefined'&&DI.days)Object.keys(DI.days).forEach(function(d){each(DI.days[d].m,function(m){add(m.n)})});
-      var st=JSON.parse(localStorage.getItem('mochi-st')||'null');
-      if(st){each(st.subs,add);each(st.topics,function(x){add(x.t);add(x.n);add(x.s)})}
     }catch(e){}
     UC=s;return s}
   function core(t,deep){

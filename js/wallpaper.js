@@ -50,7 +50,7 @@
       var m=1080,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
       c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
       var data=c.toDataURL('image/jpeg',.78);
-      if(!s(KI,data)){alert(window.tr?tr('这张照片太大，存不下，换一张小一点的试试。'):'Photo too large.');return}
+      if(!s(KI,data)){var msg=window.tr?tr('这张照片太大，存不下，换一张小一点的试试。'):'Photo too large.';if(window.showToast)showToast(msg);return}
       cur='photo';s(K,'photo');apply();refresh()};
     img.onerror=function(){URL.revokeObjectURL(url)};img.src=url};
   function refresh(){

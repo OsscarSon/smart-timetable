@@ -40,9 +40,22 @@ function redrawAll(){draw();rFx();rPer();if(typeof rHw==='function')rHw();if(typ
 hwk.onchange=function(){SET.hw=hwk.checked;saveSet();redrawAll()};
 h24.onchange=function(){SET.h24=h24.checked;saveSet();redrawAll()};
 var sh0=document.getElementById('sh0'),sh1=document.getElementById('sh1');
-[6,7,8].forEach(function(h){var o=el('option',null,'常用时间 从 '+h+':00');o.value=h;sh0.appendChild(o)});sh0.value=SET.h0;
-[22,23,24].forEach(function(h){var o=el('option',null,'到 '+h+':00');o.value=h;sh1.appendChild(o)});sh1.value=SET.h1;
-sh0.onchange=sh1.onchange=function(){SET.h0=+sh0.value;SET.h1=+sh1.value;saveSet();location.reload()};
+for(var hi=0;hi<=22;hi++){var o0=el('option',null,'常用时间 从 '+hi+':00');o0.value=hi;sh0.appendChild(o0)}
+sh0.value=Math.max(0,Math.min(22,+SET.h0||0));
+for(var hj=2;hj<=24;hj++){var o1=el('option',null,'到 '+hj+':00');o1.value=hj;sh1.appendChild(o1)}
+sh1.value=Math.max(2,Math.min(24,+SET.h1||22));
+function saveHours(src){
+  var h0=+sh0.value,h1=+sh1.value;
+  if(h1<=h0){
+    if(src===sh0){h1=Math.min(24,h0+1);sh1.value=h1}
+    else{h0=Math.max(0,h1-1);sh0.value=h0}
+  }
+  SET.h0=h0;SET.h1=h1;H0=SET.h0;H1=SET.h1;saveSet();draw();
+  if(typeof wkScrollNow==='function')wkScrollNow();
+  if(window.showToast)showToast('常用时间已更新：'+h0+':00–'+h1+':00');
+}
+sh0.onchange=function(){saveHours(sh0)};
+sh1.onchange=function(){saveHours(sh1)};
 
 
 // ---- 视图：密度 / 吸附 / 折叠周末 / 列表里显示的字段 ----
@@ -72,14 +85,14 @@ function rTT(){
     rn.onclick=function(){var v=prompt('课表名称',t.name);if(v&&v.trim()){t.name=v.trim().slice(0,12);ttSave();rTT();ttSel()}};r.appendChild(rn);
     var ar=el('button',null,t.arch?'♻️':'📦');ar.title=t.arch?'恢复':'归档';
     ar.onclick=function(){
-      if(!t.arch&&liveList().length<=1){alert('至少要保留一个正在用的课表');return}
+      if(!t.arch&&liveList().length<=1){showToast('至少要保留一个正在用的课表');return}
       t.arch=!t.arch;ttSave();
       if(t.arch&&act){var o=liveList()[0];switchTT(o.id)}else{rTT();ttSel()}};r.appendChild(ar);
     var dl2=el('button',null,'🗑');dl2.title='删除';
-    dl2.onclick=function(){
-      if(TTS.list.length<=1){alert('这是唯一的课表，不能删');return}
-      if(!t.arch&&liveList().length<=1){alert('至少要保留一个正在用的课表');return}
-      if(!confirm('删除课表「'+t.name+'」及里面所有安排、课程、作业？不能恢复。（想保留请用“归档”）'))return;
+    dl2.onclick=async function(){
+      if(TTS.list.length<=1){showToast('这是唯一的课表，不能删');return}
+      if(!t.arch&&liveList().length<=1){showToast('至少要保留一个正在用的课表');return}
+      if(!(await askConfirm('删除课表「'+t.name+'」及里面所有安排、课程、任务？不能恢复。（想保留请用“归档”）',{okText:'删除课表',danger:true})))return;
       lget(tkOf('mochi-hw',t.id),[]).forEach(function(h){(h.att||[]).forEach(function(a){fileDel(a.id)})});   // 作业附件一起删
       ['mochi-fx','mochi-dn','mochi-rp','mochi-hw'].forEach(function(b){try{localStorage.removeItem(tkOf(b,t.id))}catch(e){}});weekKeysOf(t.id).forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});try{localStorage.removeItem(tkOf('mochi-wk',t.id))}catch(e){}
       TTS.list=TTS.list.filter(function(z){return z!==t});ttSave();
@@ -89,11 +102,11 @@ function rTT(){
   var ar2=TTS.list.filter(function(t){return t.arch});
   if(ar2.length){box.appendChild(el('div','msg','📦 已归档（数据保留，不再出现在切换列表）'));ar2.forEach(function(t){box.appendChild(row(t))})}
 }
-document.getElementById('tta').onclick=function(){
+document.getElementById('tta').onclick=async function(){
   var v=prompt('新课表叫什么？例如：运动、备考','');if(!v||!v.trim())return;
   var t={id:'t'+uid(),name:v.trim().slice(0,12),arch:false,cyc:1,anc:mondayDn(todayDn),per:TT.per.map(function(p){return {s:p.s,e:p.e}})};
   TTS.list.push(t);ttSave();
-  if(confirm('已创建「'+t.name+'」。现在切换过去吗？'))switchTT(t.id);else{rTT();ttSel()}};
+  if(await askConfirm('已创建「'+t.name+'」。现在切换过去吗？',{okText:'切换',cancelText:'稍后'}))switchTT(t.id);else{rTT();ttSel()}};
 
 // ---- 备份（可选连附件一起导出）----
 function backupObj(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('mochi-')===0&&k.indexOf('mochi-sync')!==0)o[k]=localStorage.getItem(k)}return o}
@@ -119,7 +132,7 @@ document.getElementById('bfile').onchange=function(){
   var f=this.files[0];if(!f)return;var fr=new FileReader(),inp=this;
   fr.onload=async function(){try{
     var o=JSON.parse(fr.result),ks=Object.keys(o).filter(function(k){return k.indexOf('mochi-')===0&&k.indexOf('mochi-sync')!==0});
-    if(!ks.length)throw 0;if(!confirm('导入会覆盖目前的内容，确定吗？'))return;
+    if(!ks.length)throw 0;if(!(await askConfirm('导入会覆盖目前的内容，确定吗？',{okText:'覆盖导入',danger:true})))return;
     if(Array.isArray(o.__files)&&o.__files.length&&typeof FDB!=='undefined'&&FDB){
       for(var i=0;i<o.__files.length;i++){var x=o.__files[i];
         var bin=atob(x.data),u8=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);

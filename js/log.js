@@ -70,26 +70,18 @@
       var o={day:day,s:s,e:e,t:str14(x.t),c:COLS.indexOf(x.c)>=0?x.c:'peach'};
       if(out.some(function(y){return y.day===o.day&&ovl(y,o)}))return null;out.push(o)}
     return out}
-  // 整周重排：云端 AI → 浏览器内置 AI → 本地规则。say(文字) 用来显示进度和说明。
+  // 整周重排：云端 AI → 本地规则。say(文字) 用来显示进度和说明。
   async function replan(txt,say,onDone){
-    var body={text:txt,events:data.map(function(x){return {day:x.day,s:x.s,e:x.e,t:x.t,c:x.c}}),today:(curW===thisW?todayIdx:-1),hours:[H0,H1],study:ST,sports:SP,health:(window.healthSummary?healthSummary():null),fixed:fixedForAI(),
+    var body={text:txt,events:data.map(function(x){return {day:x.day,s:x.s,e:x.e,t:x.t,c:x.c}}),today:(curW===thisW?todayIdx:-1),hours:[H0,H1],fixed:fixedForAI(),
       hidden:DAYS.filter(function(n,i){return hiddenDay(i)}).map(function(n){return '周'+n}),
       week:isoOf(wsDn(curW))+' 起的一周（一周从周'+DAYS[SET.ws]+'开始，列顺序：'+visDays().map(function(i){return DAYS[i]}).join('')+'）',
-      homework:(typeof hwPending==='function'?hwPending():[])},j,viaLocal=false;
+      homework:(typeof hwPending==='function'?hwPending():[])},j;
     try{
-      if(window.AISRC&&AISRC.preferLocal('plan')&&window.LocalAI&&await LocalAI.status()!=='no'){
-        say('🧠 用本机 AI 重排（第一次可能要先下载模型）…');
-        try{j=await LocalAI.plan(body,function(p){say('⬇️ 正在下载内置 AI 模型 '+p+'%')});viaLocal=true}catch(e0){j=null;say('本机 AI 没成功，改用云端…')}}
-      if(!j)try{j=await apiPost('/api/plan',body,60000)}
-      catch(e1){        // 后端不可用 / 没登录 / 没 key / 超额：试试浏览器内置 AI（免 key）
-        if(!(window.LocalAI&&await LocalAI.status()!=='no'))throw e1;
-        say('🧠 云端 AI 不可用（'+apiErr(e1)+'），改用浏览器内置 AI（第一次可能要先下载模型）…');
-        try{j=await LocalAI.plan(body,function(p){say('⬇️ 正在下载内置 AI 模型 '+p+'%')});viaLocal=true}
-        catch(e2){throw new Error(apiErr(e1).slice(0,60)+'；内置 AI 也失败：'+String(e2.message||e2).slice(0,60))}}
+      j=await apiPost('/api/plan',body,60000);
       var ev=clean(j.events);
       if(!ev)throw new Error('AI 的结果排到了固定时段/隐藏的日子，或格式不对');
       data=ev;save();draw();
-      say(viaLocal?'🧠 内置 AI 已重排（小模型，请检查一下结果）':'🤖 AI 已重排');(j.notes||[]).slice(0,4).forEach(function(n){say('💡 '+String(n).slice(0,60))});
+      say('🤖 AI 已重排');(j.notes||[]).slice(0,4).forEach(function(n){say('💡 '+String(n).slice(0,60))});
     }catch(e){
       say('🔌 AI 未连接（'+apiErr(e)+'），先用本地规则排');
       localPlan(txt,say);

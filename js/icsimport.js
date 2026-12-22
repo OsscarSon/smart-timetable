@@ -133,18 +133,18 @@ ok.hidden=!CAND.length}
   function open(){file.click()}
   file.onchange=function(){
     var f=file.files&&file.files[0];file.value='';if(!f)return;
-    if(f.size>3e6){alert('文件超过 3MB，太大了');return}
+    if(f.size>3e6){showToast('文件超过 3MB，太大了');return}
     var rd=new FileReader();
     rd.onload=function(){
       var text=String(rd.result||'');
-      if(text.indexOf('BEGIN:VCALENDAR')<0){alert('这不是 .ics 日历文件');return}
+      if(text.indexOf('BEGIN:VCALENDAR')<0){showToast('这不是 .ics 日历文件');return}
       try{
         if(window.ICAL)RAW={lib:true,evs:parseLib(text)};
         else{var e=parseSimple(text);RAW={lib:false,evs:e,skipped:e.skipped}}}
-      catch(err){alert('这个文件读不了：'+String(err&&err.message||err).slice(0,80));return}
-      if(!RAW.evs.length){alert('文件里没有事件');return}
+      catch(err){showToast('这个文件读不了：'+String(err&&err.message||err).slice(0,80));return}
+      if(!RAW.evs.length){showToast('文件里没有事件');return}
       m.classList.add('show');build()};
-    rd.onerror=function(){alert('读取文件失败')};rd.readAsText(f)};
+    rd.onerror=function(){showToast('读取文件失败')};rd.readAsText(f)};
   rng.onchange=function(){if(RAW)build()};
   m.onclick=function(){m.classList.remove('show')};$('icx').onclick=function(){m.classList.remove('show')};
   $('icbtn').onclick=open;window.openIcs=open;

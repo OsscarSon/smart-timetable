@@ -30,7 +30,7 @@ async function fileOpen(m,hwId){
     if(w&&!w.closed)w.location.href=u;
     else{var a=document.createElement('a');a.href=u;a.download=m.name;document.body.appendChild(a);a.click();a.remove()}
     setTimeout(function(){URL.revokeObjectURL(u)},60000)
-  }catch(e){if(w)w.close();alert(e.message||e)}}
+  }catch(e){if(w)w.close();showToast(String(e.message||e))}}
 // 把还没上传的文件传到云端（已登录时）
 window.fileFlush=async function(){
   if(!FDB||!window.cloud||!cloud.user())return;

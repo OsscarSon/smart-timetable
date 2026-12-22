@@ -11,9 +11,9 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 // v7 新增：snap 周视图吸附分钟(15/30)，dens 视图密度(compact/std/roomy)，wkc 折叠周末列，sr/st 列表里显示教室/老师，
 //        lead 课前提醒分钟，hwn/hwt/hwe 作业截止提醒，snd 提示方式(sound/vib/quiet)
 var SET={h0:8,h1:22,fx:true,lead:10,ws:0,hw:false,h24:true,theme:'system',acc:'',wiz:false,
-  snap:15,dens:'std',wkc:false,sr:true,st:true,hwn:true,hwt:'08:00',hwe:true,snd:'sound'};
+  snap:15,dens:'std',wkc:false,sr:true,st:true,hwn:true,hwt:'08:00',hwe:true,snd:'sound',swNotif:true,swTone:'chime'};
 // 全新用户（本机还没有任何数据）才自动弹出首次向导
-var FRESH=['mochi-set','mochi-wk','mochi-fx','mochi-st','mochi-tt','mochi-tts'].every(function(k){return localStorage.getItem(k)===null})&&
+var FRESH=['mochi-set','mochi-wk','mochi-fx','mochi-tt','mochi-tts'].every(function(k){return localStorage.getItem(k)===null})&&
   !(function(){for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('mochi-wk:')===0)return true;return false})();
 try{var s0=JSON.parse(localStorage.getItem('mochi-set')||'null');if(s0)for(var sk in s0)SET[sk]=s0[sk]}catch(e){}
 // H0/H1 = 「常用时间」（设置里选的）：只用于默认滚动位置和 AI / 自动排程的可用范围。
@@ -29,7 +29,62 @@ function dnDate(dn){var x=new Date(dn*MS);return {y:x.getUTCFullYear(),m:x.getUT
 function isoOf(dn){var x=dnDate(dn);return x.y+'-'+pad2(x.m)+'-'+pad2(x.d)}
 function dnFromIso(s){var p=String(s||'').split('-');if(p.length<3||!+p[0])return null;return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/MS)}
 var todayDn=dayNum(d),todayIdx=(d.getDay()+6)%7;
-document.getElementById('today').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wk[d.getDay()];
+var _todayEl=document.getElementById('today');
+if(_todayEl)_todayEl.textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wk[d.getDay()];
+
+// ---- 全局非阻塞 Toast 提示 ----
+var _toastT=null;
+function showToast(msg,ms){
+  var t=document.getElementById('app-toast');
+  if(!t)return;
+  clearTimeout(_toastT);
+  t.textContent=msg;
+  t.hidden=false;
+  t.classList.add('show');
+  _toastT=setTimeout(function(){t.classList.remove('show');t.hidden=true},ms||2800)}
+window.showToast=showToast;
+
+// ---- 全局应用内确认弹窗（替代浏览器原生 confirm）----
+var _cfmEl=null,_cfmResolve=null;
+function _cfmClose(val){
+  if(_cfmEl)_cfmEl.classList.remove('show');
+  var r=_cfmResolve;_cfmResolve=null;
+  if(r)r(!!val)}
+function askConfirm(msg,opts){
+  opts=opts||{};
+  var L=window.LANG||'zh';
+  var defOk=L==='en'?'Confirm':L==='ms'?'Sahkan':'确定';
+  var defCancel=L==='en'?'Cancel':L==='ms'?'Batal':'取消';
+  var defTitle=L==='en'?'Please confirm':L==='ms'?'Sila sahkan':'请确认';
+  if(!_cfmEl){
+    var m=el('div','mask');m.id='mask-confirm';
+    var d=el('div','dlg cfm');d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+    d.onclick=function(e){e.stopPropagation()};
+    var h2=el('h2','cfm-t');
+    var p=el('div','msg cfm-msg');
+    var acts=el('div','acts');
+    var bNo=el('button','cfm-no');bNo.type='button';
+    var bOk=el('button','ok cfm-ok');bOk.type='button';
+    bNo.onclick=function(){_cfmClose(false)};
+    bOk.onclick=function(){_cfmClose(true)};
+    acts.appendChild(bNo);acts.appendChild(bOk);
+    d.appendChild(h2);d.appendChild(p);d.appendChild(acts);
+    m.appendChild(d);
+    m.onclick=function(){_cfmClose(false)};
+    document.body.appendChild(m);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_cfmResolve)_cfmClose(false)});
+    _cfmEl=m}
+  if(_cfmResolve)_cfmClose(false);
+  _cfmEl.querySelector('.cfm-t').textContent=opts.title||defTitle;
+  _cfmEl.querySelector('.cfm-msg').textContent=String(msg||'');
+  var bNo2=_cfmEl.querySelector('.cfm-no'),bOk2=_cfmEl.querySelector('.cfm-ok');
+  bNo2.textContent=opts.cancelText||defCancel;
+  bOk2.textContent=opts.okText||defOk;
+  bOk2.classList.toggle('dng',!!opts.danger);
+  _cfmEl.classList.add('show');
+  setTimeout(function(){try{(opts.danger?bNo2:bOk2).focus()}catch(e){}},30);
+  return new Promise(function(resolve){_cfmResolve=resolve})}
+window.askConfirm=askConfirm;
 
 // ---- 周：week 编号随“一周起始日”变化；data 永远是“正在看的那一周”，所有周存在 WK 里 ----
 function weekNum(dt){return Math.floor((dayNum(dt)+3-SET.ws)/7)}
@@ -88,6 +143,7 @@ var data=WK[curW]||[];WK[curW]=data;
 var grid=document.getElementById('grid'),cur=null,col='pink';
 function saveWeek(w){var a=WK[w],k=wkKeyOf(TT.id,w);
   if(a&&a.length)put2(k,a);else{try{if(localStorage.getItem(k)!==null)localStorage.removeItem(k)}catch(e){}}}
+window.saveWeek=saveWeek;
 function save(){WK[curW]=data;saveWeek(curW)}
 function gotoWeek(w){WK[curW]=data;curW=w;data=WK[w]||[];WK[w]=data}
 function startPos(){return curW===thisW?(todayIdx-SET.ws+7)%7:(curW>thisW?0:7)}   // 从第几列开始可排（过去的不排）
@@ -115,20 +171,20 @@ function weekOfDn(dn){return Math.floor((dn+3-SET.ws)/7)}
 // 前一天跨午夜延伸到 dn 这一天的活动（手动 + 重复）：[{k:'m'|'r',x,w,s:0,e,t,c}]；w 是它“开始那一天”所在的周
 function spillBlocks(dn){
   var p=dn-1,pw=weekOfDn(p),pd=dnDate(p).wd,out=[];
-  ((pw===curW?data:WK[pw])||[]).forEach(function(x){if(x.day===pd&&x.e>1440)out.push({k:'m',x:x,w:pw,s:0,e:x.e-1440,t:x.t,c:x.c})});
-  (pw===curW?RPW:rpBlocks(pw)).forEach(function(b){if(b.dn===p&&b.e>1440)out.push({k:'r',x:b,rp:b.rp,w:pw,s:0,e:b.e-1440,t:b.t,c:b.c})});
+  ((pw===curW?data:WK[pw])||[]).forEach(function(x){if(x.day===pd&&!x.allDay&&x.e>1440)out.push({k:'m',x:x,w:pw,s:0,e:x.e-1440,t:x.t,c:x.c})});
+  (pw===curW?RPW:rpBlocks(pw)).forEach(function(b){if(b.dn===p&&!b.allDay&&b.e>1440)out.push({k:'r',x:b,rp:b.rp,w:pw,s:0,e:b.e-1440,t:b.t,c:b.c})});
   return out}
 // 某个日历日（dn）上所有被占用的时间段：当天的手动 / 重复 / 固定课（只算到 24:00），加上前一天跨午夜延伸过来的部分
 function occ(dn){
   var w=weekOfDn(dn),wd=dnDate(dn).wd,out=[];
-  ((w===curW?data:WK[w])||[]).forEach(function(x){if(x.day===wd)out.push({s:x.s,e:Math.min(x.e,1440),x:x,t:x.t})});
-  (w===curW?RPW:rpBlocks(w)).forEach(function(b){if(b.dn===dn)out.push({s:b.s,e:Math.min(b.e,1440),rp:b.rp,t:b.t})});
+  ((w===curW?data:WK[w])||[]).forEach(function(x){if(x.day===wd&&!x.allDay)out.push({s:x.s,e:Math.min(x.e,1440),x:x,t:x.t})});
+  (w===curW?RPW:rpBlocks(w)).forEach(function(b){if(b.dn===dn&&!b.allDay)out.push({s:b.s,e:Math.min(b.e,1440),rp:b.rp,t:b.t})});
   (w===curW?FXW:fxBlocks(w)).forEach(function(b){if(b.dn===dn)out.push({s:b.s,e:b.e,t:b.t})});
   spillBlocks(dn).forEach(function(b){out.push({s:0,e:b.e,x:b.k==='m'?b.x:null,rp:b.rp,t:b.t})});
   return out}
 // day 这天 s–e（分钟，e 可大于 1440 = 跨午夜）撞上的第一项；没有撞车返回 null。ignore 是正在编辑的那一项（连同它的重复系列和跨午夜尾巴）
-function clashOf(day,s,e,ignore){
-  var dn=dnOf(curW,day);
+function clashOf(day,s,e,ignore,w){
+  var dn=dnOf(w===undefined?curW:w,day);
   function hit(d,a,b){
     var r=null;occ(d).forEach(function(o){
       if(r||(ignore&&((o.x&&o.x===ignore)||(o.rp&&ignore.rp&&o.rp===ignore.rp))))return;

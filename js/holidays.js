@@ -11,9 +11,9 @@
       var x=el('button',null,'×');x.onclick=function(){HOL=HOL.filter(function(z){return z!==h});holSave();render();draw()};
       r.appendChild(t);r.appendChild(x);box.appendChild(r)})}
   document.getElementById('holadd').onclick=function(){
-    if(!isoValid(a.value)){alert('请选开始日期');return}
+    if(!isoValid(a.value)){showToast('请选开始日期');return}
     var s=dnFromIso(a.value),e=isoValid(b.value)?dnFromIso(b.value):s;
-    if(e<s){alert('结束日期不能早于开始日期');return}
+    if(e<s){showToast('结束日期不能早于开始日期');return}
     HOL.push({id:uid(),n:n.value.trim().slice(0,12),a:s,b:e});holSave();n.value=a.value=b.value='';render();draw()};
   fxh.checked=!!SET.fxh;
   fxh.onchange=function(){SET.fxh=fxh.checked;saveSet();draw()};

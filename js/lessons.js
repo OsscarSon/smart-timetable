@@ -16,10 +16,10 @@ function rPer(){
     x.onclick=function(){if(TT.per.length<=1)return;TT.per.splice(i,1);ttSave();rPer();rFx()};
     [el('span',null,'第'+(i+1)+'节'),a,el('span',null,'–'),b,x].forEach(function(e){r.appendChild(e)});box.appendChild(r)});
 }
-document.getElementById('perg').onclick=function(){
+document.getElementById('perg').onclick=async function(){
   var s=t2min(document.getElementById('g0').value),l=+document.getElementById('g1').value,g=+document.getElementById('g2').value,n=+document.getElementById('g3').value;
-  if(isNaN(s)||!(l>=15)||!(g>=0)||!(n>=1)){alert('请把四个数字填完整');return}
-  if(TT.per.length&&!confirm('会替换现在的节次时间（已有课程不受影响）。继续吗？'))return;
+  if(isNaN(s)||!(l>=15)||!(g>=0)||!(n>=1)){showToast('请把四个数字填完整');return}
+  if(TT.per.length&&!(await askConfirm('会替换现在的节次时间（已有课程不受影响）。继续吗？',{okText:'继续'})))return;
   TT.per=genPer(s,l,g,Math.min(16,n));ttSave();rPer();rFx();draw()};
 document.getElementById('pera').onclick=function(){
   var last=TT.per[TT.per.length-1]||{s:7*60+50,e:8*60+35},len=last.e-last.s,s=last.e+10;
@@ -48,7 +48,7 @@ function rFx(){
     var sm=[(x.bld||'')+(x.room||''),x.teacher,x.type!=='课'?x.type:'',(x.wk&&x.wk.length)?'第 '+x.wk.join('、')+' 周':'',(x.d0!=null||x.d1!=null)?(x.d0!=null?isoOf(x.d0):'…')+' ~ '+(x.d1!=null?isoOf(x.d1):'…'):'',(x.lk&&x.lk.length)?'🔗'+x.lk.length:'',(x.fl&&x.fl.length)?'📎'+x.fl.length:''].filter(Boolean).join(' · ');
     if(sm)n.appendChild(el('small',null,sm));
     n.style.cursor='pointer';n.onclick=function(){openLesson(x)};
-    var dl2=el('button',null,'×');dl2.onclick=function(){if(!confirm('删除「'+x.t+'」？'))return;FX=FX.filter(function(z){return z!==x});fxSave();rFx();draw()};
+    var dl2=el('button',null,'×');dl2.onclick=async function(){if(!(await askConfirm('删除「'+x.t+'」？',{okText:'删除',danger:true})))return;FX=FX.filter(function(z){return z!==x});fxSave();rFx();draw()};
     r.appendChild(n);r.appendChild(dl2);box.appendChild(r)});
   rCyc();
 }
@@ -131,20 +131,20 @@ function openLesson(x,preDay){
   document.getElementById('lsww').hidden=!(TT.cyc>1);
   chipSet(document.getElementById('lsw'),wItems,LS.wks,false);
   document.getElementById('lsdel').hidden=!x;
-  lsPaint();lm.classList.add('show');lm.scrollTop=0;if(!x)setTimeout(function(){lsn.focus()},50)}
+  lsPaint();lm.classList.add('show');var _eb=lm.querySelector('.ed-body');if(_eb)_eb.scrollTop=0;if(!x)setTimeout(function(){lsn.focus()},50)}
 function closeLesson(keep){lm.classList.remove('show');if(!keep)NEWF.forEach(function(id){fileDel(id)});NEWF=[]}
 lm.onclick=function(){};document.getElementById('lsx').onclick=function(){closeLesson()};
-document.getElementById('lsdel').onclick=function(){
-  if(!LS.cur||!confirm('删除「'+LS.cur.t+'」？'))return;
+document.getElementById('lsdel').onclick=async function(){
+  if(!LS.cur||!(await askConfirm('删除「'+LS.cur.t+'」？',{okText:'删除',danger:true})))return;
   var gone=LS.cur;FX=FX.filter(function(z){return z!==gone});(gone.fl||[]).forEach(function(f){if(!fileUsed(f.id))fileDel(f.id)});fxSave();closeLesson(true);rFx();draw()};
 document.getElementById('lsok').onclick=function(){
   var t=lsn.value.trim(),s=t2min(lst0.value),e=t2min(lst1.value);
   if(!t){lsn.focus();return}
-  if(isNaN(s)||isNaN(e)||e<=s){alert('请填好开始和结束时间（结束要晚于开始）');return}
-  if(!LS.days.length){alert('请至少选一天');return}
+  if(isNaN(s)||isNaN(e)||e<=s){showToast('请填好开始和结束时间（结束要晚于开始）');return}
+  if(!LS.days.length){showToast('请至少选一天');return}
   var wk2=(TT.cyc>1&&LS.wks.length&&LS.wks.length<TT.cyc)?LS.wks.slice().sort():null;
   var d0=lsd0.value?dnFromIso(lsd0.value):null,d1=lsd1.value?dnFromIso(lsd1.value):null;
-  if(d0!=null&&d1!=null&&d1<d0){alert('结束日期不能早于开始日期');return}
+  if(d0!=null&&d1!=null&&d1<d0){showToast('结束日期不能早于开始日期');return}
   var base={t:t.slice(0,20),s:s,e:e,room:lsrm.value.trim().slice(0,20),bld:lsbld.value.trim().slice(0,20),teacher:lstc.value.trim().slice(0,20),type:lsty.value,wk:wk2,c:LS.col,
     d0:d0,d1:d1,lk:LK.slice(),fl:FL.slice()};
   var x=LS.cur,days=LS.days.slice(),oldFl=x&&x.fl?x.fl.slice():[];

@@ -28,17 +28,10 @@
   document.getElementById('fxph').onclick=function(){openAI('photo')};
 
   async function post(body){
-    if(body.mode==='quick'&&window.AISRC&&AISRC.preferLocal('quick')&&window.LocalAI&&await LocalAI.status()!=='no'){
-      say('🧠 用本机 AI 解析（第一次可能要先下载模型）…');
-      try{return await LocalAI.quick(body,function(p){say('⬇️ 正在下载内置 AI 模型 '+p+'%')})}catch(e0){say('本机 AI 没成功，改用云端…')}}
     try{return await apiPost('/api/ai',body,45000)}
-    catch(e){            // 云端不可用时，文字解析改用浏览器内置 AI（拍照识别需要云端）
-      if(body.mode!=='quick'||!(window.LocalAI&&await LocalAI.status()!=='no')){e.message=apiErr(e);throw e}
-      say('🧠 云端 AI 不可用（'+apiErr(e)+'），改用浏览器内置 AI（第一次可能要先下载模型）…');
-      try{return await LocalAI.quick(body,function(p){say('⬇️ 正在下载内置 AI 模型 '+p+'%')})}
-      catch(e2){throw new Error(apiErr(e).slice(0,60)+'；内置 AI 也失败：'+String(e2.message||e2).slice(0,60))}}}
+    catch(e){e.message=apiErr(e);throw e}}
   function busy(b,t){S.busy=b;go.disabled=b;mic.disabled=b;say(b?t:'')}
-  function fail(e){busy(false);say('出错了：'+apiErr(e)+'（云端和内置 AI 都不可用时，手动添加照常可用）'+(S.tab==='photo'&&window.OCR&&S.engine==='cloud'?' 拍照可以改用上面的「本机 OCR」（免费，图片不上传）。':''))}
+  function fail(e){busy(false);say('出错了：'+apiErr(e)+'（手动添加照常可用）'+(S.tab==='photo'&&window.OCR&&S.engine==='cloud'?' 拍照可以改用上面的「本机 OCR」（免费，图片不上传）。':''))}
 
   // ---- 一句话 / 整周重排 ----
   go.onclick=async function(){
@@ -90,12 +83,12 @@
   [].forEach.call(eng.children,function(b){b.onclick=function(){S.engine=b.getAttribute('data-e');lsset('ai-photo-engine',S.engine);paintEng()}});
   [].forEach.call(ocrl.querySelectorAll('[data-l]'),function(b){b.onclick=function(){S.ocrLang=b.getAttribute('data-l');lsset('ai-ocr-lang',S.ocrLang);paintEng()}});
   if(!window.OCR){eng.hidden=true;S.engine='cloud'}
-  function ocrConsent(){
+  async function ocrConsent(){
     var k='ocr-ok-'+S.ocrLang;if(lsget(k,'')==='1')return true;
-    if(!confirm('本机 OCR 第一次使用要下载识别引擎和语言包（约 10–15 MB，只下载一次，之后可离线用）。图片始终只在这台设备上处理，不会上传。现在开始吗？'))return false;
+    if(!(await askConfirm('本机 OCR 第一次使用要下载识别引擎和语言包（约 10–15 MB，只下载一次，之后可离线用）。图片始终只在这台设备上处理，不会上传。现在开始吗？',{title:'下载本机 OCR',okText:'开始下载'})))return false;
     lsset(k,'1');return true}
   async function runOcr(f){
-    if(S.busy)return;if(!ocrConsent()){say('已取消。');return}
+    if(S.busy)return;if(!(await ocrConsent())){say('已取消。');return}
     busy(true,'正在准备本机 OCR…');
     try{
       var res=await OCR.recognize(f,{lang:S.ocrLang,onProgress:function(st,p){say(st==='lib'?'正在加载识别引擎…':st==='data'?'正在下载识别数据 '+p+'%（只下载一次）…':'正在识别 '+p+'%…')}});
@@ -164,14 +157,14 @@
     say('识别到 '+S.items.length+' 节课。'+(notes.join(' ')||'请核对后再加入～'));ok.hidden=false}
 
   // ---- 写入 ----
-  ok.onclick=function(){
+  ok.onclick=async function(){
     var pick=S.items.filter(function(it){return it.cb&&it.cb.checked&&!it.cb.disabled});
     if(!pick.length){say('还没有勾选任何一项');return}
     if(S.kind==='photo'){
       var bad=pick.filter(function(it){return !it.t||!(it.e>it.s)||it.s<0||it.e>1440});      // 核对时可能改坏：名称不能空，结束要晚于开始
       [].forEach.call(list.querySelectorAll('.ai-it.bad'),function(n){n.classList.remove('bad')});
       if(bad.length){bad.forEach(function(it){var n=it.cb&&it.cb.closest&&it.cb.closest('.ai-it');if(n)n.classList.add('bad')});say(bad.length+' 节课的名称或时间不对（结束要晚于开始）。请先改好，或取消勾选。');return}
-      if(rep.checked&&FX.length&&!confirm('会先清空现有的 '+FX.length+' 节固定课程，确定？'))return;
+      if(rep.checked&&FX.length&&!(await askConfirm('会先清空现有的 '+FX.length+' 节固定课程，确定？',{okText:'清空并替换',danger:true})))return;
       var psnap=Undo.snap();
       if(rep.checked)FX=[];
       pick.forEach(function(it){FX.push({id:uid(),day:it.day,s:it.s,e:it.e,t:it.t,room:it.room,teacher:it.teacher,type:'课',wk:null,c:subjCol(it.t)})});

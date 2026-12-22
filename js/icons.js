@@ -80,7 +80,7 @@
   var mo=null;
   function observe(){if(mo)mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}
   function run(nodes){
-    if(!ready())return;
+    if(!ready()||!document.body)return;
     if(mo)mo.disconnect();
     try{
       nodes.forEach(scan);
@@ -88,8 +88,8 @@
     }catch(e){}
     observe()}
 
-  window.applyIcons=function(root){run([root||document.body])};   // 其它脚本想立刻刷新时可以调用
-  if(!ready())return;
+  window.applyIcons=function(root){if(root||document.body)run([root||document.body])};   // 其它脚本想立刻刷新时可以调用
+  if(!ready()||!document.body)return;
   mo=new MutationObserver(function(ml){
     var s=[],seen=new Set();
     ml.forEach(function(m){
